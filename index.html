@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ink in Blue Studio — Step 2: Design Canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,500&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "on-surface": "#1e293b",
+            "on-surface-variant": "#64748b",
+            "primary": "#e040a0",
+            "secondary": "#7c52aa",
+            "tertiary": "#0096cc",
+            candy: {
+              pink: "#e040a0",
+              pinkLight: "#fdf2f8",
+              pinkHover: "#c9308c",
+              gold: "#f59e0b",
+              goldLight: "#fef3c7",
+              mint: "#10b981",
+              mintLight: "#ecfdf5",
+              lavender: "#8b5cf6",
+              lavenderLight: "#f5f3ff",
+              cream: "#faf8f5",
+              paper: "#f8f5ee",
+              card: "#ffffff",
+              ink: "#1e293b",
+              softBorder: "#f1ece1"
+            }
+          },
+          fontFamily: {
+            "headline": ["DM Sans", "sans-serif"],
+            "display": ["Caveat", "cursive"],
+            "body": ["DM Sans", "sans-serif"],
+            "serif-display": ["Playfair Display", "serif"],
+            sans: ["DM Sans", "sans-serif"],
+            serif: ["Playfair Display", "serif"]
+          },
+          boxShadow: {
+            candy: "0 8px 30px rgba(224, 64, 160, 0.08)",
+            paper: "0 12px 35px -8px rgba(90, 60, 30, 0.12), 0 4px 10px -2px rgba(90, 60, 30, 0.06)"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css?v=11" />
+</head>
+<body class="bg-[#faf8f5] font-body text-slate-800 antialiased min-h-screen flex flex-col selection:bg-pink-100 selection:text-pink-600">
+
+  <!-- Sticky top studio header + AI provider strip -->
+  <header class="sticky top-0 z-40">
+    <div class="bg-white/95 backdrop-blur border-b border-[#f0ebe1] px-4 lg:px-8 py-2.5">
+      <div class="max-w-[1720px] mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-max">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 via-rose-400 to-amber-400 flex items-center justify-center text-white shadow-sm ring-2 ring-pink-100">
+            <span class="material-symbols-outlined text-xl">palette</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-bold text-slate-900 tracking-tight">Ink in Blue Studio</h1>
+              <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-600 tracking-wider">Art Pop</span>
+            </div>
+            <p class="text-xs text-slate-400 font-medium flex items-center gap-1.5">
+              5-Minute Creative Pause <span class="text-amber-400 text-xs">●</span> <span class="text-slate-500">Joyful Art Maker</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center bg-[#f5f1e8] p-1 rounded-full text-xs font-semibold text-slate-600" id="top-template-pills">
+          <button class="top-tpl-btn px-4 py-1.5 rounded-full bg-white text-slate-900 shadow-sm border border-[#e8dfcf] transition" data-template="mindful" type="button">Storytelling</button>
+          <button class="top-tpl-btn px-4 py-1.5 rounded-full hover:text-slate-900 transition" data-template="spotlight" type="button">Product Spotlight</button>
+          <button class="top-tpl-btn px-4 py-1.5 rounded-full hover:text-slate-900 transition" data-template="prompt" type="button">Mindful Prompt</button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center bg-[#f5f1e8] p-0.5 rounded-full text-xs font-medium">
+            <button id="top-ratio-11" class="px-2.5 py-1 rounded-full bg-emerald-500 text-white font-semibold flex items-center gap-1" type="button">
+              <span class="w-2.5 h-2.5 border-2 border-white rounded-[2px] inline-block"></span> 1:1
+            </button>
+            <button id="top-ratio-45" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 flex items-center gap-1" type="button">
+              <span class="w-2.5 h-3.5 border-2 border-slate-400 rounded-[2px] inline-block"></span> 4:5
+            </button>
+          </div>
+          <div class="hidden lg:flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Canvas Live
+          </div>
+
+          <div class="relative">
+            <div class="flex items-center rounded-full shadow-sm">
+              <button id="header-export-btn" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-l-full text-xs tracking-wide transition border-r border-amber-600/30" type="button">
+                <span class="material-symbols-outlined text-base">file_download</span>
+                <span class="hidden sm:inline">Export for Instagram (PNG)</span>
+                <span class="sm:hidden">Export PNG</span>
+              </button>
+              <button id="header-export-menu-btn" aria-label="Export options" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-2 py-2 rounded-r-full text-xs transition" type="button">
+                <span class="material-symbols-outlined text-base">expand_more</span>
+              </button>
+            </div>
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-[#ede5d8] p-2 z-50">
+              <button id="menu-export-current" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 text-xs font-bold text-slate-800 flex items-center gap-2" type="button">
+                <span class="material-symbols-outlined text-base text-amber-600">image</span>
+                <span>Download Current Slide (PNG)</span>
+              </button>
+              <button id="menu-export-all" class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-50 text-xs font-bold text-slate-800 flex items-center gap-2" type="button">
+                <span class="material-symbols-outlined text-base text-pink-600">collections</span>
+                <span>Download All Carousel Slides</span>
+              </button>
+              <button id="menu-copy-caption" class="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-50 text-xs font-bold text-slate-800 flex items-center gap-2" type="button">
+                <span class="material-symbols-outlined text-base text-purple-600">content_paste</span>
+                <span>Copy Ready Caption</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 to-indigo-500 p-0.5 shadow-sm" title="@inkinblue">
+            <div class="w-full h-full bg-white rounded-full flex items-center justify-center font-bold text-xs text-pink-600 overflow-hidden">
+              <svg viewBox="0 0 40 40" class="w-full h-full">
+                <circle cx="20" cy="20" r="20" fill="#F0F6FA"/>
+                <circle cx="20" cy="21" r="13" fill="#B8D4E8" opacity="0.55"/>
+                <rect x="14" y="17" width="12" height="14" rx="3" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.3"/>
+                <line x1="17" y1="17" x2="14" y2="8" stroke="#7A563E" stroke-width="1.6" stroke-linecap="round"/>
+                <line x1="20" y1="17" x2="20" y2="6" stroke="#1E3A5F" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="23" y1="17" x2="26" y2="9" stroke="#C46D53" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global AI provider bar (outside chat, always visible) -->
+    <div id="ai-provider-strip" class="ai-provider-strip border-b px-4 lg:px-8 py-2.5">
+      <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 min-w-0">
+          <div class="inline-flex items-center gap-2 shrink-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 text-pink-600 shadow-sm border border-pink-200">
+              <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+            </span>
+            <div class="leading-tight">
+              <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-pink-900/70">AI Provider</p>
+              <p class="text-[11px] font-semibold text-slate-700">Choose before generating</p>
+            </div>
+          </div>
+          <div id="ai-provider-bar" class="ai-provider-bar inline-flex items-center gap-1 p-1 rounded-full" role="group" aria-label="AI provider">
+            <button id="ai-provider-gemini" class="ai-provider-pill is-active" type="button" data-provider="gemini" aria-pressed="true">Gemini (Default)</button>
+            <button id="ai-provider-codex" class="ai-provider-pill" type="button" data-provider="codex" aria-pressed="false">ChatGPT (Codex)</button>
+          </div>
+        </div>
+        <button id="btn-ai-new-conversation" class="ai-new-conversation-btn hidden" type="button" title="Start a fresh Codex conversation">
+          <span class="material-symbols-outlined text-base">add_comment</span>
+          <span>New conversation</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Status breadcrumb (step tabs live above the canvas ratio bar) -->
+  <div class="bg-[#faf7f2] border-b border-[#ece6d9] px-4 lg:px-8 py-2">
+    <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2 font-medium text-slate-600">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200/80 font-semibold text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+          Studio Joy Active
+        </span>
+        <span class="text-slate-300">/</span>
+        <span class="text-slate-500">Template:</span>
+        <span id="banner-template-name" class="font-semibold text-slate-800">Storytelling</span>
+        <span class="text-slate-300 hidden sm:inline">/</span>
+        <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium text-[11px]">
+          <span class="material-symbols-outlined text-sm">palette</span>
+          <span id="banner-palette-name">Classic Ink in Blue Palette</span>
+        </span>
+        <span class="text-slate-300 hidden md:inline">/</span>
+        <span id="step-status-pill" class="hidden md:inline-flex px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-semibold">
+          ● Step 2 of 3: Layout &amp; Polish
+        </span>
+      </div>
+      <button id="btn-history" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-[#e5dfd2] hover:border-slate-400 transition text-[11px]" type="button">
+        <span class="material-symbols-outlined text-sm text-emerald-500">history</span>
+        <span id="history-count-label">History (0 saved)</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-[1720px] mx-auto w-full px-4 lg:px-8 py-5 flex-1">
+    <div class="flex flex-col w-full gap-4">
+
+      <!-- Shared step tabs (Idea / Design / Caption) -->
+      <div class="w-full flex justify-center">
+        <div class="inline-flex items-center gap-1.5 bg-[#eee8dc] p-1 rounded-full shadow-sm" id="studio-step-nav" data-active-step="design">
+          <button id="step-idea" class="step-pill px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 text-xs font-medium" type="button" data-step="idea">
+            <span>✨ 1. Idea &amp; Carousel</span>
+          </button>
+          <button id="step-design" class="step-pill px-3.5 py-1.5 rounded-full bg-candy-pink text-white font-bold shadow-sm flex items-center gap-1.5 text-xs" type="button" data-step="design">
+            <span>🎨 2. Design Canvas</span>
+          </button>
+          <button id="step-caption" class="step-pill px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 text-xs font-medium" type="button" data-step="caption">
+            <span>✍️ 3. Caption &amp; Tags</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- IDEA WORKSPACE (Step 1) -->
+      <div id="workspace-idea" class="hidden flex flex-col gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Idea Incubator chat -->
+          <section class="lg:col-span-5 flex flex-col gap-4 bg-white rounded-3xl p-5 border border-[#ede5d8] shadow-sm">
+            <div class="flex items-center justify-between pb-1">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-100 via-rose-100 to-purple-100 flex items-center justify-center text-pink-600 shadow-sm">
+                  <span class="material-symbols-outlined text-xl">psychology_alt</span>
+                </div>
+                <div>
+                  <h2 class="text-base font-bold text-slate-900 tracking-tight">Idea Incubator</h2>
+                  <p class="text-xs text-slate-500">Creative co-pilot for gentle creators</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-100 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                Ink in Blue
+              </span>
+            </div>
+
+            <div id="idea-chat-stream" class="flex flex-col gap-3.5 max-h-[420px] overflow-y-auto pr-1">
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+                <div class="bg-[#faf7f2] rounded-2xl rounded-tl-sm p-3.5 text-xs text-slate-700 leading-relaxed max-w-[88%] border border-[#f0e8db]">
+                  <p class="font-bold text-pink-600 mb-1">What are we exploring today?</p>
+                  <p>Ready to turn a quiet studio thought into a warm 5–6 slide carousel. Drop an unpolished idea — slide 1 will be the catching hook.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-col gap-2.5">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+                <button class="idea-starter px-2.5 py-1 rounded-full bg-[#f5f1e8] text-slate-700 hover:bg-pink-50 hover:text-pink-700 transition whitespace-nowrap text-[11px] font-medium border border-[#ebe3d4]" type="button" data-prompt="Write an encouraging quote carousel about taking a 5-minute art break.">✨ Encouraging quote</button>
+                <button class="idea-starter px-2.5 py-1 rounded-full bg-[#f5f1e8] text-slate-700 hover:bg-pink-50 hover:text-pink-700 transition whitespace-nowrap text-[11px] font-medium border border-[#ebe3d4]" type="button" data-prompt="Help me make a carousel about overcoming creative block with watercolor.">🎨 Overcoming creative block</button>
+                <button class="idea-starter px-2.5 py-1 rounded-full bg-[#f5f1e8] text-slate-700 hover:bg-pink-50 hover:text-pink-700 transition whitespace-nowrap text-[11px] font-medium border border-[#ebe3d4]" type="button" data-prompt="Outline a gentle 5-minute watercolor warm-up exercise for busy people.">💧 Watercolor exercise</button>
+              </div>
+              <div class="flex items-center justify-end gap-2 px-1">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500" for="idea-slide-count-select">Slides</label>
+                <select id="idea-slide-count-select" class="text-xs font-semibold rounded-full border border-[#ebe3d4] bg-[#faf7f2] text-slate-700 py-1 pl-3 pr-8 focus:border-pink-500 focus:ring-pink-500">
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5" selected>5</option>
+                  <option value="6">6</option>
+                </select>
+              </div>
+              <div class="relative flex items-center bg-[#faf7f2] rounded-full p-1.5 border border-[#ebe3d4] shadow-sm gap-1">
+                <input id="idea-chat-input" class="w-full bg-transparent px-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 border-0 outline-none ring-0 shadow-none focus:outline-none focus:ring-0 focus:border-0" placeholder="Describe today's post idea..." type="text" />
+                <button id="btn-idea-generate" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-candy-pink hover:bg-candy-pinkHover text-white font-bold text-xs shadow-md shadow-pink-500/20 transition-transform active:scale-95 shrink-0" type="button">
+                  <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+                  <span id="btn-idea-generate-label">Generate Slides</span>
+                </button>
+              </div>
+              <p id="idea-ai-hint" class="text-[10px] text-slate-400 text-center">Uses the AI provider selected at the top — 3–6 slides, hook first.</p>
+            </div>
+          </section>
+
+          <!-- Right: Slide outline deck -->
+          <section class="lg:col-span-7 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-4 border border-[#ede5d8] shadow-sm">
+              <div class="flex items-center gap-3">
+                <div id="idea-slide-count" class="px-3 py-1 rounded-full bg-pink-50 text-pink-800 text-xs font-bold flex items-center gap-1.5 border border-pink-100">
+                  <span class="material-symbols-outlined text-sm">view_carousel</span>
+                  <span>0 of 6 Slides</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Max 6 · Slide 1 = Hook</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-idea-add-slide" class="px-3.5 py-1.5 rounded-full bg-purple-600 text-white hover:bg-purple-700 text-xs font-bold transition shadow-sm flex items-center gap-1" type="button">
+                  <span class="material-symbols-outlined text-sm">add_circle</span>
+                  <span>+ Add Slide</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="idea-outline-list" class="flex flex-col gap-3"></div>
+
+            <div class="bg-white rounded-2xl p-4 border border-[#ede5d8] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button id="btn-idea-discard" class="px-4 py-2 rounded-full bg-[#f5f1e8] hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold transition flex items-center gap-1.5 border border-[#ebe3d4]" type="button">
+                  <span class="material-symbols-outlined text-sm">delete_outline</span>
+                  <span>Discard Draft</span>
+                </button>
+                <button id="btn-idea-regen" class="px-4 py-2 rounded-full bg-purple-50 text-purple-800 hover:bg-purple-100 text-xs font-bold transition flex items-center gap-1.5 border border-purple-100" type="button">
+                  <span class="material-symbols-outlined text-sm">auto_fix</span>
+                  <span>Regenerate Tone</span>
+                </button>
+              </div>
+              <button id="btn-idea-continue" class="w-full sm:w-auto px-6 py-3 rounded-full bg-candy-pink hover:bg-candy-pinkHover text-white font-bold text-sm shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] active:scale-95" type="button">
+                <span>Continue to Design Canvas</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-[#ede5d8] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-xl">auto_stories</span>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Carousel outline ready for polish</h3>
+                  <p class="text-xs text-slate-500">Hook first, then insight, permission, practice, and a gentle wrap — edit any card before continuing.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-semibold text-slate-700">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span><span id="idea-stat-slides">0 Slides</span></span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>1:1 Feed Ready</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Max 6</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- CAPTION WORKSPACE (Step 3) -->
+      <div id="workspace-caption" class="hidden flex flex-col gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 flex flex-col gap-5">
+            <section class="bg-white rounded-3xl p-6 border border-[#ede5d8] shadow-sm flex flex-col gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span id="caption-context-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-800 text-xs font-bold border border-sky-100">
+                  <span class="material-symbols-outlined text-sm">sync</span>
+                  Context synced: 1 slide detected
+                </span>
+                <button id="btn-caption-generate" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold transition border border-purple-100" type="button">
+                  <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                  <span id="btn-caption-generate-label">Generate Caption</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-1">
+                <h2 class="text-xl font-bold text-slate-900 tracking-tight">Mindful Storytelling Caption</h2>
+                <p class="text-xs text-slate-500">Instagram publish text — not the words on the image. Edit, then copy with hashtags.</p>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Voice Tone &amp; Cadence</span>
+                <div class="flex flex-wrap items-center gap-2" id="caption-tone-pills">
+                  <button class="caption-tone-pill px-4 py-2 rounded-full bg-candy-pink text-white text-xs font-bold shadow-md shadow-pink-500/20" data-tone="gentle" type="button">Gentle &amp; Reflective</button>
+                  <button class="caption-tone-pill px-4 py-2 rounded-full bg-[#f5f1e8] text-slate-700 text-xs font-bold border border-[#ebe3d4]" data-tone="inspiring" type="button">Inspiring &amp; Warm</button>
+                  <button class="caption-tone-pill px-4 py-2 rounded-full bg-[#f5f1e8] text-slate-700 text-xs font-bold border border-[#ebe3d4]" data-tone="action" type="button">Action-Oriented</button>
+                  <button class="caption-tone-pill px-4 py-2 rounded-full bg-[#f5f1e8] text-slate-700 text-xs font-bold border border-[#ebe3d4]" data-tone="poem" type="button">Quiet Micro-Poem</button>
+                </div>
+              </div>
+              <div class="bg-[#faf7f2] rounded-2xl p-4 flex flex-col gap-3 border border-[#f0e8db]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm text-pink-600">article</span>
+                    Instagram Caption Preview
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <button id="btn-caption-cta" class="px-3 py-1 rounded-full bg-white hover:bg-sky-50 text-sky-700 text-[11px] font-bold border border-[#ebe3d4]" type="button">+ Add CTA</button>
+                  </div>
+                </div>
+                <textarea id="caption-editor" class="w-full rounded-2xl bg-white p-4 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-pink-400 resize-y border border-[#ebe3d4] shadow-inner" rows="9"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 px-1">
+                  <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-800" id="caption-char-count">0 / 2,200 chars</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="font-bold text-purple-700" id="caption-hashtag-count">0 / 30 hashtags</span>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-800 text-[11px] font-bold border border-sky-100">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    Feed ready
+                  </span>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-400 -mt-2">Uses Gemini from your slides + local Brand Memory examples. Server memory sync comes later.</p>
+            </section>
+
+            <section class="bg-white rounded-3xl p-6 border border-[#ede5d8] shadow-sm flex flex-col gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-full bg-pink-50 text-pink-700 flex items-center justify-center border border-pink-100">
+                    <span class="material-symbols-outlined text-lg">tag</span>
+                  </span>
+                  <h2 class="text-base font-bold text-slate-900 tracking-tight">Curated Hashtag Buckets</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-hashtag-recommended" class="px-3.5 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-800 text-xs font-bold border border-pink-100" type="button">+ Add Recommended</button>
+                  <button id="btn-hashtag-shuffle" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#f5f1e8] hover:bg-[#ebe3d4] text-slate-700 text-xs font-bold border border-[#ebe3d4]" type="button">
+                    <span class="material-symbols-outlined text-sm">shuffle</span>
+                    Shuffle Pool
+                  </button>
+                </div>
+              </div>
+              <div id="hashtag-buckets" class="flex flex-col gap-4"></div>
+            </section>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-5">
+            <section class="bg-white rounded-3xl p-6 border border-[#ede5d8] shadow-sm flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center border border-purple-100">
+                    <span class="material-symbols-outlined text-lg">psychology</span>
+                  </span>
+                  <h2 class="text-base font-bold text-slate-900 tracking-tight">Brand Memory Bank</h2>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 text-[11px] font-bold border border-sky-100">
+                  <span class="material-symbols-outlined text-xs">cloud_done</span>
+                  Local for now
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Save approved captions &amp; hashtags only — so future AI stays on-brand. Server sync comes next.
+              </p>
+              <label class="bg-pink-50/70 hover:bg-pink-50 rounded-2xl p-4 flex items-start gap-3 cursor-pointer transition-colors border border-pink-100">
+                <input id="caption-save-memory" checked class="mt-0.5 w-4 h-4 rounded text-pink-500 focus:ring-pink-400 border-[#ebdccf]" type="checkbox" />
+                <div class="flex flex-col gap-1">
+                  <span class="text-xs font-bold text-pink-900">Save this Caption &amp; Hashtag set to Brand Memory</span>
+                  <span class="text-[11px] text-pink-800/70 leading-relaxed">Keeps examples for calmer, cheaper future generates.</span>
+                </div>
+              </label>
+              <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-purple-50 text-purple-800 text-xs font-bold w-fit border border-purple-100">
+                <span class="material-symbols-outlined text-sm">verified</span>
+                Brand tone: Calm &amp; Reflective
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div class="bg-[#faf7f2] rounded-2xl p-3.5 flex flex-col gap-0.5 border border-[#f0e8db]">
+                  <span class="text-lg font-bold text-pink-600" id="brand-memory-count">0</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Memories Saved</span>
+                </div>
+                <div class="bg-[#faf7f2] rounded-2xl p-3.5 flex flex-col gap-0.5 border border-[#f0e8db]">
+                  <span class="text-lg font-bold text-purple-600">—</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Server Sync Soon</span>
+                </div>
+              </div>
+              <div class="pt-2 flex flex-col gap-2.5 border-t border-[#f0ece1]">
+                <button id="btn-copy-caption-tags" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold border border-purple-100" type="button">
+                  <span class="material-symbols-outlined text-base">content_copy</span>
+                  Copy Caption &amp; Tags
+                </button>
+                <button id="btn-save-brand-memory" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#f5f1e8] hover:bg-[#ebe3d4] text-slate-800 text-xs font-bold border border-[#ebe3d4]" type="button">
+                  <span class="material-symbols-outlined text-base">bookmark</span>
+                  Save to Brand Memory
+                </button>
+                <button id="btn-caption-export" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-candy-pink hover:bg-candy-pinkHover text-white text-xs font-bold shadow-lg shadow-pink-500/25" type="button">
+                  <span class="material-symbols-outlined text-base">rocket_launch</span>
+                  Export Final Package
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESIGN WORKSPACE (Step 2) -->
+      <div id="workspace-design" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: Palette + Typography + Archetypes (page scroll — no inner sticky scroll) -->
+        <aside class="lg:col-span-3 space-y-4">
+<!-- 3. Artisan Pigment Palette (Text & Accent Ink Colors) -->
+          <div class="bg-white rounded-3xl p-5 border border-[#ede5d8] shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs uppercase tracking-wider font-bold text-slate-500 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-pink-500 text-sm">palette</span>
+                Artisan Pigment Palette
+              </h2>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-50 text-pink-600 font-semibold border border-pink-200">Moods</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5" id="palette-grid"></div>
+
+            <!-- Canvas Base Tint (for Solid Paper mode or subtle wash) -->
+            <div class="mt-1 pt-3 border-t border-[#f0e7db] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <label class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm cursor-pointer shrink-0" title="Custom solid paper color">
+                  <span class="material-symbols-outlined text-xs">colorize</span>
+                  <input id="custom-bg-picker" type="color" value="#FAF5EC" class="sr-only" />
+                </label>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-slate-800">Solid Paper Tint</p>
+                  <p id="canvas-tint-label" class="text-[10px] text-slate-400 truncate">Warm Parchment #FAF5EC</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0" id="base-tint-swatches">
+                <button class="tint-btn w-5 h-5 rounded-full bg-[#FAF5EC] border-2 border-pink-500 ring-1 ring-pink-300" data-color="#FAF5EC" data-name="Warm Parchment" title="Warm Parchment" type="button"></button>
+                <button class="tint-btn w-5 h-5 rounded-full bg-[#FFFDF9] border border-[#e5dcce]" data-color="#FFFDF9" data-name="Sunny Cream" title="Sunny Cream" type="button"></button>
+                <button class="tint-btn w-5 h-5 rounded-full bg-[#FDF2F8] border border-[#fbdde3]" data-color="#FDF2F8" data-name="Soft Pink Sugar" title="Soft Pink Sugar" type="button"></button>
+                <button class="tint-btn w-5 h-5 rounded-full bg-[#ECFDF5] border border-[#d6e9e4]" data-color="#ECFDF5" data-name="Mint Splash" title="Mint Splash" type="button"></button>
+              </div>
+            </div>
+          </div>
+
+<!-- 4. Typography & Visual Accents -->
+          <div class="bg-white rounded-3xl p-5 border border-[#ede5d8] shadow-sm flex flex-col gap-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs uppercase tracking-wider font-bold text-slate-500 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-pink-500 text-sm">text_fields</span>
+                Typography &amp; Accents
+              </h2>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200">Artisan Fonts</span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" for="font-select">FONT STYLE</label>
+              <div class="relative">
+                <select id="font-select" class="w-full text-xs rounded-xl border border-[#ebdccf] py-2 px-3 bg-white font-medium text-slate-800 focus:border-pink-500 focus:ring-pink-500 appearance-none">
+                  <option value="playfair">Playfair Display &amp; DM Sans (Calm Editorial)</option>
+                  <option value="handcrafted">Caveat &amp; DM Sans (Playful Painterly)</option>
+                  <option value="modern">DM Sans Bold &amp; Clean Pop (Modern Studio)</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-3 top-2 text-slate-400 pointer-events-none text-base">expand_more</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">PAPER TEXTURE &amp; FEEL</label>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]" id="texture-options">
+                <button data-texture="deckle" class="texture-btn active py-1.5 px-2 rounded-xl bg-pink-50 border-2 border-pink-500 text-pink-700 font-bold" type="button">Deckle</button>
+                <button data-texture="wash" class="texture-btn py-1.5 px-2 rounded-xl bg-white border border-[#ebdccf] text-slate-600 hover:bg-slate-50 font-medium" type="button">Pastel Wash</button>
+                <button data-texture="clean" class="texture-btn py-1.5 px-2 rounded-xl bg-white border border-[#ebdccf] text-slate-600 hover:bg-slate-50 font-medium" type="button">Clean</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-700">Show Brand &amp; Heart Signature</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input checked id="toggle-flourish" class="sr-only peer" type="checkbox" />
+                  <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pink-500"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-700">Headline Paint Swatch</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="toggle-swatch" class="sr-only peer" type="checkbox" />
+                  <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+<!-- 2. Template Archetype (left column per Stitch) -->
+          <div class="bg-white rounded-3xl p-5 border border-[#ede5d8] shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pink-600 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-pink-500"></span> Template Archetype
+              </span>
+              <span class="text-[10px] text-slate-400 font-semibold">Layouts</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2" id="template-options">
+              <button class="template-btn active p-3 rounded-2xl border-2 border-pink-500 bg-pink-50/40 flex items-start gap-2.5 text-left transition" data-template="mindful" type="button">
+                <span class="w-7 h-7 rounded-xl bg-pink-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-sm">edit_note</span>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-900">The Mindful Storyteller</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-pink-200 text-pink-800 font-bold">Popular</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate">Editorial story text centered on sunlit watercolor paper</p>
+                </div>
+              </button>
+
+              <button class="template-btn p-2.5 rounded-2xl border border-[#ebdccf] hover:border-slate-300 transition flex items-start gap-2.5 text-left" data-template="spotlight" type="button">
+                <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-sm">shopping_bag</span>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-800">Watercolor Kit Spotlight</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Promo</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 truncate">Offer badge, product note &amp; optional kit photo inset</p>
+                </div>
+              </button>
+
+              <button class="template-btn p-2.5 rounded-2xl border border-[#ebdccf] hover:border-slate-300 transition flex items-start gap-2.5 text-left" data-template="prompt" type="button">
+                <span class="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-sm">self_improvement</span>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-800">5-Minute Prompt &amp; Daily</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Daily Habit</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 truncate">Guided reflection, tutorial drop or gentle art break</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER: Live canvas -->
+        <section class="lg:col-span-6 flex flex-col items-center gap-3" id="step-panel-design">
+
+          <!-- Top Canvas Controls & Format Switcher -->
+          <div class="w-full bg-white rounded-full p-2 border border-[#ede5d8] shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <button id="btn-ratio-11" class="px-4 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5" type="button">
+                <span class="w-2.5 h-2.5 border-2 border-white rounded-[2px]"></span>
+                <span>1:1 Feed Post</span>
+              </button>
+              <button id="btn-ratio-45" class="px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5" type="button">
+                <span class="w-2.5 h-3.5 border-2 border-slate-400 rounded-[2px]"></span>
+                <span>4:5 Portrait</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 pr-2 text-xs text-slate-500">
+              <button id="btn-zoom-out" class="hover:text-slate-800 p-1" title="Zoom Out" type="button">
+                <span class="material-symbols-outlined text-sm">remove</span>
+              </button>
+              <span id="zoom-label" class="font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">100%</span>
+              <button id="btn-zoom-in" class="hover:text-slate-800 p-1" title="Zoom In" type="button">
+                <span class="material-symbols-outlined text-sm">add</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Post / Multi-Slide Carousel Bar -->
+          <div class="w-full flex items-center justify-between px-2">
+            <div class="flex items-center gap-2 overflow-x-auto" id="carousel-slides-bar"></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-add-slide" class="text-xs font-bold text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-1 rounded-full border border-pink-200 transition flex items-center gap-1" type="button">
+                <span class="material-symbols-outlined text-sm">add</span>
+                <span>Add Slide</span>
+              </button>
+              <button id="btn-delete-slide" class="hidden px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition" title="Delete current slide" type="button">
+                <span class="material-symbols-outlined text-sm">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Story Hook Presets Bar -->
+          <div class="w-full flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span class="text-pink-600 font-bold shrink-0 flex items-center gap-1 text-[11px]">
+              <span class="material-symbols-outlined text-sm">auto_awesome</span> QUICK PROMPTS:
+            </span>
+            <button class="quick-preset shrink-0 px-3 py-1 rounded-full bg-white border border-[#eadfcb] text-slate-700 hover:border-pink-400 transition font-medium" data-headline="Who decided you need talent to paint?" data-body="You don't need hours. You don't need artistic skills. You only need five quiet minutes and your favorite pigments. We'll handle the rest — just enjoy the calm." type="button">
+              "Who decided you need talent to paint?"
+            </button>
+            <button class="quick-preset shrink-0 px-3 py-1 rounded-full bg-white border border-[#eadfcb] text-slate-700 hover:border-pink-400 transition font-medium" data-headline="There was a girl who loved painting..." data-body="Then life got noisy and busy. Five quiet minutes with water and color brought her back to herself — no pressure, no rules." type="button">
+              "There was a girl who loved painting..."
+            </button>
+            <button class="quick-preset shrink-0 px-3 py-1 rounded-full bg-white border border-[#eadfcb] text-slate-700 hover:border-pink-400 transition font-medium" data-headline="A little art break wherever life takes you" data-body="Pocket-sized watercolor postcards and soft brushes designed for calm coffee breaks, train rides, and slow Sunday mornings." type="button">
+              "A little art break..."
+            </button>
+          </div>
+
+          <!-- LIVE CANVAS DESK CONTAINER -->
+          <div class="w-full flex justify-center py-2 overflow-hidden">
+            <div id="canvas-zoom-wrapper" class="w-full flex justify-center transition-transform duration-200 origin-top">
+              <div id="instagram-canvas-frame" class="w-full max-w-[640px] aspect-square bg-[#FAF5EC] rounded-3xl shadow-paper border-4 border-white flex flex-col justify-between relative overflow-hidden transition-all duration-300">
+
+                <!-- 1) BASE DESK FLATLAY IMAGE (when Flatlay Base is active) -->
+                <img id="canvas-base-bg" src="assets/base-flatlay.jpg" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none z-0" alt="Ink in Blue flatlay template background" />
+                <!-- Soft frost over background only (text stays crisp above) -->
+                <div id="canvas-bg-frost" class="bg-frost-overlay hidden absolute inset-0 pointer-events-none z-[1]" aria-hidden="true"></div>
+
+                <!-- 2) SOLID PAPER WASHES & GRAIN (visible in Solid Paper mode) -->
+                <div id="canvas-solid-layers" class="hidden absolute inset-0 pointer-events-none z-0">
+                  <div id="canvas-wash-1" class="absolute -top-20 -right-20 w-72 h-72 rounded-full blur-2xl"></div>
+                  <div id="canvas-wash-2" class="absolute -bottom-20 -left-20 w-72 h-72 rounded-full blur-2xl"></div>
+                  <div id="canvas-wash-3" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-3xl"></div>
+                  <div id="canvas-paper-grain" class="paper-grain-overlay"></div>
+                </div>
+
+                <!-- 3) SMALL BRAND LOCKUP ("Ink in Blue" + handwritten heart-flourish signature) -->
+                <div id="brand-corner-lockup" class="absolute top-4 right-4 z-20 flex flex-col items-center justify-center px-3.5 py-2 rounded-2xl transition-all duration-200">
+                  <span id="canvas-brand-name" class="font-serif-display font-bold text-[15px] leading-tight tracking-tight">Ink in Blue</span>
+                  <div id="canvas-signature-mark" class="signature-mask w-[110px] h-[22px] mt-1.5" aria-label="Ink in Blue handwritten signature"></div>
+                </div>
+
+                <!-- 4) CENTER SAFE-ZONE FOR TEXT ON THE OPEN SUNLIT WATERCOLOR PAPER -->
+                <div id="canvas-text-safezone" class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-10 md:px-12 pt-14 pb-8">
+                  <!-- Optional Small Top Pill -->
+                  <div id="canvas-tag-pill" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border mb-5 shadow-2xs">
+                    <span id="canvas-tag-text" class="text-[10px] uppercase tracking-[0.14em] font-extrabold">5-Minute Art Break</span>
+                  </div>
+
+                  <!-- Headline + Optional Paint Swatch -->
+                  <div id="canvas-headline-wrap" class="relative inline-block mb-5">
+                    <div id="canvas-highlight-swatch" class="hidden absolute -inset-x-5 -inset-y-3.5 rounded-2xl -rotate-1 pointer-events-none"></div>
+                    <h2 id="canvas-headline" class="relative font-serif-display text-2xl md:text-[30px] font-bold tracking-tight leading-snug max-w-[330px]">
+                      Who decided you need talent to paint?
+                    </h2>
+                  </div>
+
+                  <!-- Subtle 3-dot Divider -->
+                  <div class="flex items-center gap-1.5 mt-1 mb-3" id="canvas-droplets">
+                    <span id="drop-1" class="w-2 h-2 rounded-full"></span>
+                    <span id="drop-2" class="w-6 h-1.5 rounded-full"></span>
+                    <span id="drop-3" class="w-2 h-2 rounded-full"></span>
+                  </div>
+
+                  <!-- Body Copy -->
+                  <p id="canvas-body" class="text-xs md:text-[13.5px] max-w-[460px] w-full leading-relaxed font-medium px-3 md:px-4 py-3 rounded-2xl whitespace-pre-wrap">
+                    You don't need hours. You don't need artistic skills. You only need five quiet minutes and your favorite pigments. We'll handle the rest — just enjoy the calm.
+                  </p>
+
+                  <!-- Optional Inset Photo Card (Off by default on Flatlay so center paper stays clean) -->
+                  <div id="canvas-photo-section" class="hidden w-full flex items-center justify-center mt-3">
+                    <div class="relative">
+                      <div id="canvas-photo-frame" class="w-44 h-24 rounded-xl overflow-hidden shadow-md bg-white p-1 ring-2">
+                        <img id="canvas-photo-img" class="w-full h-full object-cover rounded-lg" alt="Watercolor artwork inset" />
+                      </div>
+                      <div id="canvas-photo-badge" class="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full shadow-sm border border-white flex items-center gap-1 text-[10px] font-extrabold">
+                        <span id="canvas-badge-dot" class="w-1.5 h-1.5 rounded-full"></span>
+                        <span id="canvas-badge-text">5-Min Daily Break</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5) SUBTLE BOTTOM FOOTER INSIDE PAPER -->
+                <div id="canvas-footer-bar" class="relative z-10 w-full px-10 pb-6 pt-1 flex items-center justify-center">
+                  <div id="canvas-footer-pill" class="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full max-w-[85%]">
+                    <span id="canvas-footer" class="text-[11px] font-bold tracking-wider shrink-0">@inkinblue</span>
+                    <span id="canvas-footer-dot" class="opacity-35 text-[10px] shrink-0">•</span>
+                    <span id="canvas-subfooter" class="text-[11px] font-medium truncate">Made for slow moments</span>
+                    <span id="canvas-carousel-counter" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/80 border border-black/10 shrink-0">1 / 1</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Floating Bar below preview -->
+          <div class="w-full max-w-[640px] flex items-center justify-between mt-1 gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-bookmark-draft" class="p-2.5 rounded-full bg-white border border-[#ebdccf] text-slate-600 hover:text-pink-600 hover:border-pink-300 shadow-sm transition" title="Save Draft Locally" type="button">
+                <span class="material-symbols-outlined text-lg">bookmark_border</span>
+              </button>
+              <button id="btn-duplicate-slide" class="p-2.5 rounded-full bg-white border border-[#ebdccf] text-slate-600 hover:text-pink-600 hover:border-pink-300 shadow-sm transition" title="Duplicate Current Slide to Carousel" type="button">
+                <span class="material-symbols-outlined text-lg">content_copy</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-caption" class="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs border border-purple-200 transition shadow-sm flex items-center gap-1.5" type="button">
+                <span class="material-symbols-outlined text-sm">content_paste</span>
+                <span>Copy Caption</span>
+              </button>
+              <button id="btn-download-png" class="px-5 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5" type="button">
+                <span class="material-symbols-outlined text-base">download</span>
+                <span id="download-btn-label">Download PNG (2160×2160)</span>
+              </button>
+            </div>
+          </div>
+
+<!-- 6. Optional Inset Photo Frame Uploader -->
+          <div class="w-full max-w-[640px] mt-1 bg-white rounded-3xl p-4 border border-[#ede5d8] shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Optional Inset Photo</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-medium">Show on paper</span>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+                <input id="toggle-photo" type="checkbox" class="rounded border-[#ebdccf] text-pink-500 focus:ring-pink-400" />
+                <span class="text-[11px] font-medium">Show Inset Photo</span>
+              </label>
+            </div>
+
+            <div id="drop-zone" class="flex items-center gap-3.5 p-2.5 rounded-2xl bg-[#faf7f2] border border-[#f0e8db]">
+              <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-rose-100 border border-rose-200">
+                <img id="sidebar-thumb" class="w-full h-full object-cover" alt="Inset photo preview" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <p id="asset-filename" class="text-xs font-bold text-slate-800 truncate">Art-Break-Everywhere.svg</p>
+                <p class="text-[10px] text-slate-400">Optional card photo placed lightly on watercolor paper</p>
+                <div class="flex flex-wrap items-center gap-3 mt-1 text-[10px] font-semibold">
+                  <label class="text-pink-600 hover:text-pink-700 flex items-center gap-0.5 cursor-pointer">
+                    <span class="material-symbols-outlined text-xs">upload</span>
+                    <span>Upload Photo</span>
+                    <input id="photo-upload-input" type="file" accept="image/*" class="sr-only" />
+                  </label>
+                  <span class="text-slate-300">●</span>
+                  <button id="btn-cycle-sample" class="text-amber-600 hover:text-amber-700 flex items-center gap-0.5" type="button">
+                    <span class="material-symbols-outlined text-xs">sync</span>
+                    <span>Cycle Sample</span>
+                  </button>
+                  <span class="text-slate-300">●</span>
+                  <button id="btn-filter-wash" class="text-slate-500 hover:text-slate-700 flex items-center gap-0.5" type="button">
+                    <span id="filter-wash-label">Filter Wash: Off</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- RIGHT: Post Text + Base Template (page scroll — no inner sticky scroll) -->
+        <aside class="lg:col-span-3 space-y-4">
+<!-- 5. Storytelling & Hook Fields -->
+          <div class="bg-white rounded-3xl p-5 border border-[#ede5d8] shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-amber-500 text-sm">draw</span>
+                Post Text &amp; Copy
+              </span>
+              <span id="slide-editing-indicator" class="text-[10px] text-pink-600 font-semibold">Slide 1 Hook</span>
+            </div>
+
+            <div class="flex flex-col gap-3.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1" for="input-tag">Top Label (Optional)</label>
+                <input id="input-tag" class="w-full text-xs font-semibold rounded-2xl border border-[#ebdccf] py-2 px-3 text-slate-800 focus:border-pink-500 focus:ring-pink-500" type="text" value="5-Minute Art Break" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1" for="input-badge">Photo Badge</label>
+                <input id="input-badge" class="w-full text-xs font-semibold rounded-2xl border border-[#ebdccf] py-2 px-3 text-slate-800 focus:border-pink-500 focus:ring-pink-500" type="text" value="5-Min Daily Break" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600" for="input-headline">Headline Hook</label>
+                  <span class="text-[10px] text-pink-600 font-semibold">Live sync</span>
+                </div>
+                <input id="input-headline" class="w-full text-xs font-semibold rounded-2xl border border-[#ebdccf] py-2 px-3 text-slate-800 focus:border-pink-500 focus:ring-pink-500 shadow-inner" type="text" value="Who decided you need talent to paint?" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1" for="input-body">Story / Body Copy</label>
+                <textarea id="input-body" class="w-full text-xs leading-relaxed rounded-2xl border border-[#ebdccf] p-3 text-slate-700 focus:border-pink-500 focus:ring-pink-500 shadow-inner" rows="5" placeholder="Write the story… Press Enter for a new line.">You don't need hours. You don't need artistic skills. You only need five quiet minutes and your favorite pigments. We'll handle the rest — just enjoy the calm.</textarea>
+                <p class="mt-1 text-[10px] text-slate-400 font-medium">Press Enter to start a new line on the canvas.</p>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <button id="btn-ai-suggest" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 hover:from-pink-600 hover:to-rose-600 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition flex items-center justify-center gap-2" type="button">
+                  <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                  <span id="btn-ai-suggest-label">Suggest with AI</span>
+                </button>
+                <p id="design-ai-hint" class="text-[10px] text-slate-400 text-center -mt-1 font-medium">Uses your headline + body as a seed with the selected AI provider.</p>
+                <div id="ai-suggestions" class="hidden flex flex-col gap-2"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1" for="input-footer">Handle</label>
+                <input id="input-footer" class="w-full text-xs font-semibold rounded-2xl border border-[#ebdccf] py-2 px-3 text-pink-600 focus:border-pink-500 focus:ring-pink-500" type="text" value="@inkinblue" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1" for="input-subfooter">Footer Note</label>
+                <input id="input-subfooter" class="w-full text-xs rounded-2xl border border-[#ebdccf] py-2 px-3 text-slate-700 focus:border-pink-500 focus:ring-pink-500" type="text" value="Made for slow moments" />
+              </div>
+            </div>
+          </div>
+
+<!-- 1. Base Background & Brand Signature Lockup -->
+          <div class="bg-white rounded-3xl p-5 border border-[#ede5d8] shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs uppercase tracking-wider font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sky-600 text-sm">wallpaper</span>
+                Base Template &amp; Brand Mark
+              </h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">Ink in Blue</span>
+            </div>
+
+            <!-- Flatlay vs Solid Paper Mode -->
+            <div class="grid grid-cols-2 gap-1.5 bg-[#f5f1e8] p-1 rounded-2xl text-[11px] font-semibold text-slate-700">
+              <button id="btn-bg-flatlay" class="py-1.5 px-2 rounded-xl bg-blue-600 text-white shadow-sm flex items-center justify-center gap-1" type="button">
+                <span class="material-symbols-outlined text-sm">photo_library</span>
+                <span>Desk Flatlay Base</span>
+              </button>
+              <button id="btn-bg-solid" class="py-1.5 px-2 rounded-xl hover:text-slate-900 flex items-center justify-center gap-1" type="button">
+                <span class="material-symbols-outlined text-sm">texture</span>
+                <span>Solid Paper Tint</span>
+              </button>
+            </div>
+
+            <!-- Swap Base Flatlay Background -->
+            <div id="base-bg-panel" class="p-3 rounded-2xl bg-[#faf7f2] border border-[#f0e8db] flex flex-col gap-2">
+              <div class="flex items-center gap-3">
+                <img id="base-bg-thumb" src="assets/base-flatlay.jpg" class="w-12 h-12 rounded-xl object-cover border border-amber-200 shrink-0" alt="Base template preview" />
+                <div class="flex-1 min-w-0">
+                  <p id="base-bg-name" class="text-xs font-bold text-slate-800 truncate">Studio-Desk-Flatlay.jpg</p>
+                  <p class="text-[10px] text-slate-400">Upload any photo as the post background</p>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <label class="px-2.5 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] transition cursor-pointer">
+                      <span>Change Image</span>
+                      <input id="base-bg-upload" type="file" accept="image/*" class="sr-only" />
+                    </label>
+                    <button id="btn-reset-base-bg" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e2d8c7] text-slate-600 hover:text-slate-800 font-medium text-[10px] transition" title="Reset to default flatlay" type="button">Reset</button>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-400 font-medium leading-tight">Background is not locked — pick any desk photo, watercolor flatlay, or solid paper tint above.</p>
+              <div class="flex items-center justify-between pt-1 border-t border-[#efe6d8]">
+                <div class="pr-3">
+                  <span class="block text-xs font-semibold text-slate-700">Background Frost</span>
+                  <span class="block text-[10px] text-slate-400 leading-tight">Soft veil over the photo so text stands out</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="toggle-bg-frost" class="sr-only peer" type="checkbox" />
+                  <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-600"></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Brand Mark Position & Soft Backing -->
+            <div class="pt-2 border-t border-[#f0e7db] grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <span class="block text-slate-500 font-semibold mb-1">SIGNATURE CORNER</span>
+                <div class="grid grid-cols-2 gap-1 bg-[#f5f1e8] p-1 rounded-xl">
+                  <button id="btn-pos-left" class="py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition" type="button">Top Left</button>
+                  <button id="btn-pos-right" class="py-1 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-sm transition" type="button">Top Right</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1" for="input-brand-name">BRAND NAME</label>
+                <input id="input-brand-name" type="text" value="Ink in Blue" class="w-full text-xs rounded-xl border border-[#ebdccf] py-1.5 px-2 text-slate-700 font-medium focus:border-pink-500 focus:ring-pink-500" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-semibold text-slate-700">Soft White Pill Behind Logo</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input checked id="toggle-logo-pill" class="sr-only peer" type="checkbox" />
+                <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <button id="btn-continue-caption" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-candy-pink to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold text-xs shadow-candy hover:shadow-lg transition flex items-center justify-center gap-2 group" type="button">
+              <span>Continue to Step 3: Caption &amp; Tags</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="mt-8 border-t border-[#f0ece1] bg-white/80 backdrop-blur">
+    <div class="max-w-[1720px] mx-auto px-4 lg:px-8 py-5">
+      <div class="bg-[#faf7f2] rounded-3xl p-5 lg:p-6 border border-[#ece4d6] flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-1 text-center md:text-left max-w-xl">
+          <h4 class="font-serif-display text-xl font-bold text-slate-900 tracking-tight">Create without the overwhelm.</h4>
+          <p class="text-xs text-slate-500 leading-relaxed font-normal">
+            Built around your sunlit watercolor flatlay and Ink in Blue signature so every carousel post feels unmistakably handmade and peaceful.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white rounded-2xl px-5 py-3 border border-pink-200/80 shadow-sm text-center min-w-[100px]">
+            <span class="block font-serif-display text-2xl font-bold text-pink-600">136</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Posts Shared</span>
+          </div>
+          <div class="bg-white rounded-2xl px-5 py-3 border border-amber-200/80 shadow-sm text-center min-w-[100px]">
+            <span class="block font-serif-display text-2xl font-bold text-amber-500">5 Min</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Daily Habit</span>
+          </div>
+          <div class="bg-white rounded-2xl px-5 py-3 border border-emerald-200/80 shadow-sm text-center min-w-[100px]">
+            <span class="block font-serif-display text-2xl font-bold text-emerald-600">300 gsm</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Paper Grade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-[#f3ede3] px-4 lg:px-8 py-3.5 text-xs text-slate-500">
+      <div class="max-w-[1720px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+          <span class="font-bold text-slate-900">Ink in Blue Studio</span>
+          <span class="text-slate-400">— Joyful single-page workspace for mindful art creation &amp; colorful social storytelling.</span>
+        </div>
+        <div class="text-[11px] text-slate-400">Ink in Blue • 5-Minute Creative Pause</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SAVED HISTORY MODAL -->
+  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-gray-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pink-100 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-teal-600">history</span>
+          <h3 class="font-bold text-gray-900 text-base">Saved Draft Versions</h3>
+        </div>
+        <button id="close-history-modal" class="p-1 rounded-full hover:bg-gray-100 text-gray-500" type="button">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+      <div id="history-list" class="flex flex-col gap-2 max-h-72 overflow-y-auto"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+        <button id="save-snapshot-now" class="px-4 py-2 rounded-full bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold" type="button">Save Current Version</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="studio-toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-gray-900 text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2">
+      <span class="material-symbols-outlined text-amber-400 text-base">check_circle</span>
+      <span id="studio-toast-msg">Saved!</span>
+    </div>
+  </div>
+
+  <script src="app.js?v=18"></script>
+</body>
+</html>

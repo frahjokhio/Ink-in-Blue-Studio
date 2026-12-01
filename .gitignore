@@ -1,0 +1,17 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.Python
+*.layout-backup.*
+*.stitch-backup.*
+stitch-*.reference.html
+.tmp-codex/
+.tmp-codex-smoke.py
+.tmp_live_codex.py
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db

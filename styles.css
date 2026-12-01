@@ -1,0 +1,186 @@
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Brand handwritten heart-flourish — white stroke PNG, tinted via background-color */
+.signature-mask {
+  -webkit-mask-image: url('assets/signature.png?v=flourish1');
+  mask-image: url('assets/signature.png?v=flourish1');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  mask-mode: alpha;
+  -webkit-mask-mode: alpha;
+  flex-shrink: 0;
+}
+
+/* Subtle paper grain & deckle edge feel (used when Solid Paper mode is selected) */
+.paper-grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.25;
+  background-image:
+    radial-gradient(rgba(120, 95, 75, 0.09) 1px, transparent 0),
+    radial-gradient(rgba(90, 70, 60, 0.06) 1px, transparent 0);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.texture-clean .paper-grain-overlay {
+  opacity: 0 !important;
+}
+
+.texture-wash .paper-grain-overlay {
+  opacity: 0.14;
+}
+
+.texture-deckle .paper-grain-overlay {
+  opacity: 0.28;
+}
+
+.font-pair-playfair #canvas-headline {
+  font-family: 'Playfair Display', serif;
+}
+.font-pair-playfair #canvas-body {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.font-pair-handcrafted #canvas-headline {
+  font-family: 'Caveat', cursive;
+  font-size: 2.35rem;
+  line-height: 1.06;
+}
+.font-pair-handcrafted #canvas-body {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.font-pair-modern #canvas-headline {
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: -0.03em;
+}
+.font-pair-modern #canvas-body {
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Soft painterly wash filter on uploaded or sample photo */
+.photo-wash-filter {
+  filter: saturate(1.12) contrast(0.95) sepia(0.08) brightness(1.03);
+}
+
+/* Kill Tailwind forms plugin chrome on the Idea chat input */
+#idea-chat-input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+/* Stitch cream paper dots (page atmosphere only — not the live canvas) */
+.bg-paper-texture {
+  background-color: #fbf9f4;
+  background-image:
+    radial-gradient(#e8dfcf 0.75px, transparent 0.75px),
+    radial-gradient(#efe7dc 0.75px, #fbf9f4 0.75px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* Side panels: keep wheel/trackpad scroll, but hide loud scrollbar chrome */
+.studio-scroll {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge */
+}
+
+.studio-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none; /* Chrome / Safari / Edge */
+}
+
+/* Global AI provider strip — sits under the sticky header, outside chat panels */
+.ai-provider-strip {
+  background:
+    linear-gradient(90deg, rgba(224, 64, 160, 0.14), rgba(124, 82, 170, 0.12) 45%, rgba(0, 150, 204, 0.10)),
+    #fff7fb;
+  border-color: #f3c6df;
+  box-shadow: 0 6px 18px rgba(224, 64, 160, 0.08);
+}
+
+.ai-provider-bar {
+  background: #ffffff;
+  border: 1.5px solid #f0a8d0;
+  box-shadow: 0 2px 10px rgba(224, 64, 160, 0.12);
+}
+
+.ai-provider-pill {
+  border: 0;
+  cursor: pointer;
+  border-radius: 9999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #475569;
+  background: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ai-provider-pill:hover {
+  color: #0f172a;
+  background: #fff1f7;
+}
+
+.ai-provider-pill.is-active {
+  color: #ffffff;
+  font-weight: 700;
+  background: #e040a0;
+  box-shadow: 0 4px 12px rgba(224, 64, 160, 0.28);
+}
+
+.ai-new-conversation-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 1.5px solid #e040a0;
+  background: #ffffff;
+  color: #be185d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.45rem 0.85rem;
+  box-shadow: 0 2px 8px rgba(224, 64, 160, 0.12);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ai-new-conversation-btn:hover {
+  background: #e040a0;
+  color: #ffffff;
+}
+
+.ai-new-conversation-btn.hidden {
+  display: none;
+}
+
+/* Soft frost over flatlay background only — text layers sit above this */
+.bg-frost-overlay {
+  /* Light veil + blur: frosted glass, not a washed-out cream wash */
+  background:
+    radial-gradient(
+      ellipse 78% 68% at 50% 48%,
+      rgba(255, 252, 248, 0.28) 0%,
+      rgba(255, 250, 245, 0.16) 55%,
+      rgba(255, 248, 242, 0.08) 100%
+    );
+  backdrop-filter: blur(7px) saturate(1.08);
+  -webkit-backdrop-filter: blur(7px) saturate(1.08);
+}
