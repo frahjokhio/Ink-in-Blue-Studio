@@ -18,7 +18,13 @@ SAVE_DIR = ROOT / "data" / "saved-carousels"
 
 
 def _ensure_dir() -> Path:
-    SAVE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        SAVE_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # Read-only serverless filesystems (e.g. Vercel) cannot create dirs.
+        if SAVE_DIR.is_dir():
+            return SAVE_DIR
+        raise
     return SAVE_DIR
 
 
@@ -95,7 +101,13 @@ def save_carousel(
 
 
 def list_carousels(limit: int = 100) -> list[dict[str, Any]]:
-    directory = _ensure_dir()
+    if not SAVE_DIR.is_dir():
+        try:
+            directory = _ensure_dir()
+        except OSError:
+            return []
+    else:
+        directory = SAVE_DIR
     limit = max(1, min(int(limit or 100), 500))
     items: list[dict[str, Any]] = []
     for path in sorted(directory.glob("*.json"), reverse=True):
@@ -128,7 +140,9 @@ def get_carousel(carousel_id: str) -> dict[str, Any] | None:
     needle = (carousel_id or "").strip()
     if not needle:
         return None
-    directory = _ensure_dir()
+    if not SAVE_DIR.is_dir():
+        return None
+    directory = SAVE_DIR
     for path in directory.glob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))

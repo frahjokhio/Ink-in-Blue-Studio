@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse, urlunparse
 
 import httpx
 import websockets
-from dotenv import dotenv_values
 from websockets.asyncio.client import ClientConnection
+
+from app.env_utils import env_value
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -26,8 +26,7 @@ CLIENT_INFO = {
 
 
 def _env(name: str, default: str = "") -> str:
-    file_vals = dotenv_values(ROOT / ".env")
-    return (file_vals.get(name) or os.getenv(name) or default or "").strip()
+    return env_value(name, default, root=ROOT)
 
 
 def codex_ws_url() -> str:

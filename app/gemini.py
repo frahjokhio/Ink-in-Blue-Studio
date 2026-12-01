@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 import httpx
-from dotenv import dotenv_values
 
+from app.env_utils import env_value
 from app.gcp_credentials import get_vertex_credentials
 from app.runtime import is_vercel
 
@@ -40,8 +40,7 @@ GeminiBackend = Literal["vertex", "api_key"]
 
 def _env(name: str, default: str = "") -> str:
     # Prefer live .env values so model/key edits apply without a full process restart
-    file_vals = dotenv_values(ROOT / ".env")
-    return (file_vals.get(name) or os.getenv(name) or default or "").strip()
+    return env_value(name, default, root=ROOT)
 
 
 def _truthy(value: str) -> bool:

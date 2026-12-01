@@ -3,7 +3,8 @@
   "framework": "fastapi",
   "functions": {
     "app/main.py": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,**/*.layout-backup.*,**/*.stitch-backup.*,stitch-*.reference.html,data/saved-carousels/**,.pytest_cache/**}"
     }
   }
 }

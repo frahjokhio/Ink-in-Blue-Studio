@@ -7,7 +7,6 @@ Serves the existing static studio UI and exposes API routes for AI copy helpers.
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +14,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.codex_client import CodexProtocolError, CodexUnavailableError
+from app.env_utils import load_env_file
 from app.providers import get_provider, normalize_provider
 from app.runtime import (
     codex_available,
@@ -25,7 +25,7 @@ from app.runtime import (
 from app.saved_carousels import get_carousel, list_carousels, save_carousel
 
 ROOT = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT / ".env")
+load_env_file(ROOT / ".env")
 
 app = FastAPI(
     title="Ink in Blue Studio",
@@ -307,19 +307,30 @@ async def api_caption(payload: CaptionRequest):
         _raise_ai_http(exc)
 
 
+def _static_file(path: Path, media_type: str | None = None) -> FileResponse:
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail=f"Missing static file: {path.name}")
+    if media_type:
+        return FileResponse(path, media_type=media_type)
+    return FileResponse(path)
+
+
 @app.get("/")
 async def index():
-    return FileResponse(ROOT / "index.html")
+    return _static_file(ROOT / "index.html")
 
 
 @app.get("/app.js")
 async def serve_app_js():
-    return FileResponse(ROOT / "app.js", media_type="application/javascript")
+    return _static_file(ROOT / "app.js", media_type="application/javascript")
 
 
 @app.get("/styles.css")
 async def serve_styles_css():
-    return FileResponse(ROOT / "styles.css", media_type="text/css")
+    return _static_file(ROOT / "styles.css", media_type="text/css")
 
 
-app.mount("/assets", StaticFiles(directory=ROOT / "assets"), name="assets")
+_ASSETS_DIR = ROOT / "assets"
+if _ASSETS_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=_ASSETS_DIR), name="assets")
+
