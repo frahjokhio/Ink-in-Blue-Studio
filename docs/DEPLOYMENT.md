@@ -61,7 +61,7 @@ Official reference: [Vercel ↔ GCP OIDC](https://vercel.com/docs/oidc/gcp)
 ## 2. Vercel project setup
 
 1. Import the GitHub repo into Vercel.
-2. Framework preset: leave automatic / Other — entrypoint is `app/main.py`.
+2. Framework preset: **FastAPI** (`vercel.json` sets `"framework": "fastapi"`; entrypoint `app.main:app`).
 3. Enable **OIDC** for the project (Project Settings → Security / OIDC) so Functions receive `x-vercel-oidc-token`.
 4. Set environment variables (Production + Preview as needed):
 
