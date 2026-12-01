@@ -15,8 +15,9 @@ from app.main import app
 @pytest.fixture()
 def save_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     target = tmp_path / "saved-carousels"
-    monkeypatch.setattr(saved_carousels, "SAVE_DIR", target)
+    monkeypatch.setattr(saved_carousels, "get_save_dir", lambda: target)
     monkeypatch.setattr(saved_carousels, "ROOT", tmp_path)
+    monkeypatch.setattr(saved_carousels, "is_vercel", lambda: False)
     return target
 
 
@@ -93,3 +94,17 @@ def test_api_save_and_list(client: TestClient, save_dir: Path):
 def test_api_save_rejects_empty(client: TestClient):
     res = client.post("/api/saved-carousels", json={"slides": []})
     assert res.status_code == 400
+
+
+def test_vercel_uses_tmp_save_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    target = saved_carousels.get_save_dir()
+    assert target == tmp_path / "ink-in-blue-saved-carousels"
+    record = saved_carousels.save_carousel(
+        slides=[{"role": "Hook / Cover", "headline": "A", "body": "B"}],
+        provider="gemini",
+        source="generate",
+    )
+    assert record["ephemeral"] is True
+    assert (target / record["filename"]).is_file()

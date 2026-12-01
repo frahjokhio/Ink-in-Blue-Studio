@@ -100,11 +100,40 @@ def _escape_invalid_json_control_chars(raw: str) -> str:
     return "".join(out)
 
 
+def _normalize_json_text(raw: str) -> str:
+    """Fix common model JSON mistakes before parsing."""
+    text = (raw or "").strip()
+    text = text.replace("\ufeff", "")
+    text = (
+        text.replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+    )
+    # Trailing commas before } or ]
+    text = re.sub(r",\s*([}\]])", r"\1", text)
+    return text
+
+
 def _loads_json_lenient(raw: str) -> Any:
-    try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        return json.loads(_escape_invalid_json_control_chars(raw))
+    candidates = [raw, _normalize_json_text(raw), _escape_invalid_json_control_chars(raw)]
+    normalized = _normalize_json_text(raw)
+    candidates.append(_escape_invalid_json_control_chars(normalized))
+
+    last_error: Exception | None = None
+    seen: set[str] = set()
+    for candidate in candidates:
+        if not candidate or candidate in seen:
+            continue
+        seen.add(candidate)
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError as exc:
+            last_error = exc
+            continue
+    if last_error:
+        raise last_error
+    raise ValueError("Could not parse JSON payload")
 
 
 def _extract_json_payload(text: str) -> Any:
@@ -114,6 +143,7 @@ def _extract_json_payload(text: str) -> Any:
 
     fence = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text, re.IGNORECASE)
     raw = fence.group(1).strip() if fence else text
+    raw = _normalize_json_text(raw)
 
     if raw.lstrip().startswith("["):
         start = raw.find("[")
@@ -138,10 +168,23 @@ def _extract_json_array(text: str) -> list[dict[str, str]]:
     for item in data:
         if not isinstance(item, dict):
             continue
-        headline = str(item.get("headline") or "").strip()
-        body = str(item.get("body") or "").strip()
+        headline = str(
+            item.get("headline")
+            or item.get("title")
+            or item.get("hook")
+            or ""
+        ).strip()
+        body = str(
+            item.get("body")
+            or item.get("description")
+            or item.get("text")
+            or ""
+        ).strip()
         if headline and body:
             suggestions.append({"headline": headline, "body": body})
+        elif headline:
+            # Some model replies omit body; keep the hook usable.
+            suggestions.append({"headline": headline, "body": headline})
     return suggestions
 
 
@@ -343,14 +386,26 @@ Stay close to the seed idea. Vary angle and wording, keep the Ink in Blue feel.
 Return ONLY valid JSON array.
 """.strip()
 
-    text = await _gemini_text(prompt, temperature=0.9, max_tokens=1200)
-    try:
-        suggestions = _extract_json_array(text)
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"Could not parse Gemini JSON: {exc}") from exc
+    last_parse_error = ""
+    suggestions: list[dict[str, str]] = []
+    for attempt in range(2):
+        text = await _gemini_text(
+            prompt if attempt == 0 else f"{prompt}\n\nReturn strict JSON only. No trailing commas.",
+            temperature=0.9 if attempt == 0 else 0.55,
+            max_tokens=1200,
+        )
+        try:
+            suggestions = _extract_json_array(text)
+            if suggestions:
+                break
+            last_parse_error = "empty suggestions"
+        except Exception as exc:  # noqa: BLE001
+            last_parse_error = str(exc)
+            suggestions = []
+            continue
 
     if not suggestions:
-        raise RuntimeError("Gemini returned no usable suggestions")
+        raise RuntimeError(f"Could not parse Gemini JSON: {last_parse_error or 'unknown'}")
     return suggestions[:count]
 
 
@@ -381,29 +436,51 @@ Rules:
 Return ONLY valid JSON array.
 """.strip()
 
-    text = await _gemini_text(prompt, temperature=0.85, max_tokens=1800)
-    try:
-        data = _extract_json_payload(text)
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"Could not parse Gemini JSON: {exc}") from exc
-
-    if not isinstance(data, list):
-        raise ValueError("Model did not return a slide array")
-
+    last_parse_error = ""
     slides: list[dict[str, str]] = []
-    for idx, item in enumerate(data):
-        if not isinstance(item, dict):
+    for attempt in range(2):
+        text = await _gemini_text(
+            prompt if attempt == 0 else f"{prompt}\n\nReturn strict JSON only. No trailing commas.",
+            temperature=0.85 if attempt == 0 else 0.5,
+            max_tokens=1800,
+        )
+        try:
+            data = _extract_json_payload(text)
+        except Exception as exc:  # noqa: BLE001
+            last_parse_error = str(exc)
             continue
-        headline = str(item.get("headline") or "").strip()
-        body = str(item.get("body") or "").strip()
-        role = str(item.get("role") or "").strip() or IDEA_ROLES[min(idx, len(IDEA_ROLES) - 1)]
-        if headline and body:
-            slides.append({"role": role, "headline": headline, "body": body})
-        if len(slides) >= slide_count:
+
+        if not isinstance(data, list):
+            last_parse_error = "Model did not return a slide array"
+            continue
+
+        slides = []
+        for idx, item in enumerate(data):
+            if not isinstance(item, dict):
+                continue
+            headline = str(
+                item.get("headline") or item.get("title") or item.get("hook") or ""
+            ).strip()
+            body = str(
+                item.get("body") or item.get("description") or item.get("text") or ""
+            ).strip()
+            role = str(item.get("role") or "").strip() or IDEA_ROLES[
+                min(idx, len(IDEA_ROLES) - 1)
+            ]
+            if headline and body:
+                slides.append({"role": role, "headline": headline, "body": body})
+            elif headline:
+                slides.append({"role": role, "headline": headline, "body": headline})
+            if len(slides) >= slide_count:
+                break
+
+        if len(slides) >= 3:
             break
+        last_parse_error = "Gemini returned too few usable slides"
+        slides = []
 
     if len(slides) < 3:
-        raise RuntimeError("Gemini returned too few usable slides")
+        raise RuntimeError(f"Could not parse Gemini JSON: {last_parse_error or 'unknown'}")
     return slides[:slide_count]
 
 

@@ -2317,6 +2317,33 @@
     }
   }
 
+  function downloadCarouselJson(record) {
+    const payload = {
+      id: record.id || "",
+      created_at: record.created_at || new Date().toISOString(),
+      title: record.title || (state.ideaOutlines[0]?.headline || "carousel"),
+      idea: record.idea || state.lastIdeaPrompt || "",
+      provider: record.provider || selectedAiProvider(),
+      source: record.source || "manual",
+      slide_count: record.slide_count || state.ideaOutlines.length,
+      slides: record.slides || state.ideaOutlines,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const stamp = String(payload.created_at || "")
+      .replace(/[:.]/g, "")
+      .replace(/Z$/, "");
+    link.href = url;
+    link.download = `ink-in-blue-slides-${stamp || Date.now()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
   async function saveIdeaSlidesToServer({ source = "manual", quiet = false } = {}) {
     if (!state.ideaOutlines.length) {
       if (!quiet) showToast("Generate or add slides first");
@@ -2341,9 +2368,16 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      // Fallback: keep a durable copy on the user's machine.
+      downloadCarouselJson(payload);
       throw new Error(apiErrorMessage(data, "Could not save slides"));
     }
-    if (!quiet) {
+    if (data.ephemeral) {
+      downloadCarouselJson(data);
+      if (!quiet) {
+        showToast(`Saved ${data.slide_count || payload.slides.length} slides · JSON downloaded`);
+      }
+    } else if (!quiet) {
       showToast(`Saved ${data.slide_count || payload.slides.length} slides to disk`);
     }
     return data;
@@ -2384,14 +2418,16 @@
       const count = (data.slides || []).length;
       try {
         const saved = await saveIdeaSlidesToServer({ source: "generate", quiet: true });
-        if (saved && saved.id) {
+        if (saved && saved.ephemeral) {
+          showToast(`Generated ${count} slides · JSON downloaded`);
+        } else if (saved && saved.id) {
           showToast(`Generated ${count} slides · saved to disk`);
         } else {
           showToast(`Generated ${count} AI slides`);
         }
       } catch (saveErr) {
         showToast(
-          `Generated ${count} slides, but save failed: ${saveErr.message || "unknown error"}`
+          `Generated ${count} slides · downloaded JSON backup (${saveErr.message || "save failed"})`
         );
       }
     } catch (err) {

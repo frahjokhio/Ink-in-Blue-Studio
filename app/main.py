@@ -135,6 +135,9 @@ class SaveCarouselResponse(BaseModel):
     provider: str
     source: str
     slide_count: int
+    ephemeral: bool = False
+    slides: list[SavedSlideItem] = Field(default_factory=list)
+    idea: str = ""
 
 
 CODEX_UNAVAILABLE_DETAIL = (
@@ -200,6 +203,9 @@ def api_save_carousel(payload: SaveCarouselRequest):
         provider=record["provider"],
         source=record["source"],
         slide_count=record["slide_count"],
+        ephemeral=bool(record.get("ephemeral")),
+        slides=[SavedSlideItem(**item) for item in record.get("slides") or []],
+        idea=str(record.get("idea") or ""),
     )
 
 

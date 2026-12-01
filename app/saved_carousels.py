@@ -1,31 +1,43 @@
 """Persist generated carousel outlines as JSON files on disk.
 
-Local FastAPI keeps these under data/saved-carousels/ so drafts survive
-browser clears and credit resets. Listing/restore UI can come later.
+Local: data/saved-carousels/
+Vercel: /tmp/ink-in-blue-saved-carousels (writable; ephemeral — UI also downloads a copy)
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from app.runtime import is_vercel
+
 ROOT = Path(__file__).resolve().parent.parent
-SAVE_DIR = ROOT / "data" / "saved-carousels"
+
+
+def get_save_dir() -> Path:
+    """Writable save directory for the current runtime."""
+    if is_vercel():
+        base = Path(os.getenv("TMPDIR") or os.getenv("TEMP") or "/tmp")
+        return base / "ink-in-blue-saved-carousels"
+    return ROOT / "data" / "saved-carousels"
 
 
 def _ensure_dir() -> Path:
+    directory = get_save_dir()
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
+
+
+def _display_path(path: Path) -> str:
     try:
-        SAVE_DIR.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        # Read-only serverless filesystems (e.g. Vercel) cannot create dirs.
-        if SAVE_DIR.is_dir():
-            return SAVE_DIR
-        raise
-    return SAVE_DIR
+        return str(path.relative_to(ROOT)).replace("\\", "/")
+    except ValueError:
+        return str(path).replace("\\", "/")
 
 
 def _slugify(text: str, fallback: str = "carousel") -> str:
@@ -94,20 +106,20 @@ def save_carousel(
         "source": source_name,
         "slide_count": len(cleaned),
         "slides": cleaned,
+        "ephemeral": is_vercel(),
     }
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    record["path"] = str(path.relative_to(ROOT)).replace("\\", "/")
+    record["path"] = _display_path(path)
     return record
 
 
 def list_carousels(limit: int = 100) -> list[dict[str, Any]]:
-    if not SAVE_DIR.is_dir():
+    directory = get_save_dir()
+    if not directory.is_dir():
         try:
             directory = _ensure_dir()
         except OSError:
             return []
-    else:
-        directory = SAVE_DIR
     limit = max(1, min(int(limit or 100), 500))
     items: list[dict[str, Any]] = []
     for path in sorted(directory.glob("*.json"), reverse=True):
@@ -128,7 +140,8 @@ def list_carousels(limit: int = 100) -> list[dict[str, Any]]:
                 "source": data.get("source") or "manual",
                 "slide_count": data.get("slide_count")
                 or len(data.get("slides") or []),
-                "path": str(path.relative_to(ROOT)).replace("\\", "/"),
+                "path": _display_path(path),
+                "ephemeral": bool(data.get("ephemeral")) or is_vercel(),
             }
         )
         if len(items) >= limit:
@@ -140,9 +153,9 @@ def get_carousel(carousel_id: str) -> dict[str, Any] | None:
     needle = (carousel_id or "").strip()
     if not needle:
         return None
-    if not SAVE_DIR.is_dir():
+    directory = get_save_dir()
+    if not directory.is_dir():
         return None
-    directory = SAVE_DIR
     for path in directory.glob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -153,6 +166,6 @@ def get_carousel(carousel_id: str) -> dict[str, Any] | None:
         if str(data.get("id") or "") == needle or path.stem.endswith(needle) or path.name == needle:
             data = dict(data)
             data["filename"] = path.name
-            data["path"] = str(path.relative_to(ROOT)).replace("\\", "/")
+            data["path"] = _display_path(path)
             return data
     return None
