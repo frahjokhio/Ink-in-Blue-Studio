@@ -104,11 +104,15 @@ def test_providers_endpoint(client: TestClient):
     assert res.status_code == 200
     body = res.json()
     assert body["default"] == "gemini"
+    assert body["runtime"]["codex_available"] is True
     ids = [p["id"] for p in body["providers"]]
     assert ids == ["gemini", "codex"]
     labels = {p["id"]: p["label"] for p in body["providers"]}
     assert labels["gemini"] == "Gemini (Default)"
     assert labels["codex"] == "ChatGPT (Codex)"
+    by_id = {p["id"]: p for p in body["providers"]}
+    assert by_id["gemini"]["available"] is True
+    assert by_id["codex"]["available"] is True
 
 
 def test_suggest_defaults_to_gemini(client: TestClient, monkeypatch: pytest.MonkeyPatch):

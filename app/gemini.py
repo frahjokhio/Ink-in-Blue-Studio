@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 from dotenv import dotenv_values
+
+from app.gcp_credentials import get_vertex_credentials
+from app.runtime import is_vercel
 
 BRAND_VOICE = """
 Brand: Ink in Blue (@inkinblue)
@@ -20,6 +24,7 @@ Avoid: hype, hard-sell urgency, corporate jargon, emojis packed into every line.
 """.strip()
 
 ROOT = Path(__file__).resolve().parent.parent
+logger = logging.getLogger("ink_in_blue.gemini")
 
 IDEA_ROLES = [
     "Hook / Cover",
@@ -30,11 +35,29 @@ IDEA_ROLES = [
     "Extra Beat",
 ]
 
+GeminiBackend = Literal["vertex", "api_key"]
+
 
 def _env(name: str, default: str = "") -> str:
     # Prefer live .env values so model/key edits apply without a full process restart
     file_vals = dotenv_values(ROOT / ".env")
     return (file_vals.get(name) or os.getenv(name) or default or "").strip()
+
+
+def _truthy(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def resolve_gemini_backend() -> GeminiBackend:
+    """Pick Vertex (ADC) vs AI Studio API-key transport."""
+    if _truthy(_env("GOOGLE_GENAI_USE_VERTEXAI", "false")):
+        return "vertex"
+    if _env("GOOGLE_API_KEY"):
+        return "api_key"
+    raise RuntimeError(
+        "Gemini is not configured. Set GOOGLE_GENAI_USE_VERTEXAI=true with "
+        "GOOGLE_CLOUD_PROJECT (Vertex + ADC), or set GOOGLE_API_KEY for AI Studio."
+    )
 
 
 def _escape_invalid_json_control_chars(raw: str) -> str:
@@ -123,12 +146,115 @@ def _extract_json_array(text: str) -> list[dict[str, str]]:
     return suggestions
 
 
-async def _gemini_text(prompt: str, *, temperature: float = 0.85, max_tokens: int = 1600) -> str:
+def _apply_vertex_env(project: str, location: str) -> None:
+    """Expose Vertex settings to the process for ADC / Gen AI client discovery."""
+    os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "true"
+    os.environ["GOOGLE_CLOUD_PROJECT"] = project
+    os.environ["GOOGLE_CLOUD_LOCATION"] = location
+    # Help ADC quota attribution when set via Application Default Credentials.
+    os.environ.setdefault("GOOGLE_CLOUD_QUOTA_PROJECT", project)
+
+
+async def _gemini_text_vertex(
+    prompt: str,
+    *,
+    model: str,
+    temperature: float,
+    max_tokens: int,
+) -> str:
+    project = _env("GOOGLE_CLOUD_PROJECT") or _env("GCP_PROJECT_ID") or "ink-in-blue-studio"
+    location = _env("GOOGLE_CLOUD_LOCATION", "global")
+    if not project:
+        raise RuntimeError("GOOGLE_CLOUD_PROJECT is missing for Vertex AI mode")
+    if not location:
+        raise RuntimeError("GOOGLE_CLOUD_LOCATION is missing for Vertex AI mode")
+
+    _apply_vertex_env(project, location)
+
+    credentials = get_vertex_credentials()
+    auth_mode = "WIF (Vercel OIDC)" if credentials is not None else "ADC"
+    if is_vercel() and credentials is None:
+        raise RuntimeError(
+            "Vertex AI on Vercel requires Workload Identity Federation credentials."
+        )
+
+    logger.info(
+        "Gemini request via Vertex AI (%s) project=%s location=%s model=%s",
+        auth_mode,
+        project,
+        location,
+        model,
+    )
+
+    try:
+        from google import genai
+        from google.genai import types
+    except ImportError as exc:
+        raise RuntimeError(
+            "google-genai is not installed. Run: pip install google-genai"
+        ) from exc
+
+    client_kwargs: dict[str, Any] = {
+        "vertexai": True,
+        "project": project,
+        "location": location,
+    }
+    if credentials is not None:
+        client_kwargs["credentials"] = credentials
+    client = genai.Client(**client_kwargs)
+    last_error = ""
+    for attempt in range(3):
+        try:
+            response = await client.aio.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=temperature,
+                    max_output_tokens=max_tokens,
+                    response_mime_type="application/json",
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001
+            message = str(exc)
+            last_error = message[:400]
+            transient = any(
+                token in message.lower()
+                for token in ("503", "unavailable", "timeout", "temporarily", "deadline")
+            )
+            logger.warning(
+                "Vertex Gemini attempt %s failed: %s",
+                attempt + 1,
+                last_error,
+            )
+            if transient and attempt < 2:
+                await asyncio.sleep(1.2 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Vertex Gemini error: {last_error}") from exc
+
+        text = (getattr(response, "text", None) or "").strip()
+        if text:
+            return text
+        last_error = "empty response text"
+        if attempt < 2:
+            await asyncio.sleep(1.0 * (attempt + 1))
+            continue
+        raise RuntimeError("Vertex Gemini returned an empty response")
+
+    raise RuntimeError(f"Vertex Gemini failed after retries. {last_error}")
+
+
+async def _gemini_text_api_key(
+    prompt: str,
+    *,
+    model: str,
+    temperature: float,
+    max_tokens: int,
+) -> str:
     api_key = _env("GOOGLE_API_KEY")
-    model = _env("GOOGLE_MODEL", "gemini-3.8-flash")
     if not api_key:
         raise RuntimeError("GOOGLE_API_KEY is missing in .env")
 
+    logger.info("Gemini request via AI Studio API key model=%s", model)
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload: dict[str, Any] = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -147,6 +273,7 @@ async def _gemini_text(prompt: str, *, temperature: float = 0.85, max_tokens: in
                 response = await client.post(url, params={"key": api_key}, json=payload)
             except httpx.TimeoutException as exc:
                 last_error = "timeout"
+                logger.warning("AI Studio Gemini attempt %s timed out", attempt + 1)
                 await asyncio.sleep(1.0 * (attempt + 1))
                 if attempt == 2:
                     raise RuntimeError(
@@ -155,10 +282,12 @@ async def _gemini_text(prompt: str, *, temperature: float = 0.85, max_tokens: in
                 continue
             if response.status_code == 503:
                 last_error = response.text[:300]
+                logger.warning("AI Studio Gemini attempt %s got 503", attempt + 1)
                 await asyncio.sleep(1.2 * (attempt + 1))
                 continue
             if response.status_code >= 400:
                 detail = response.text[:400]
+                logger.error("AI Studio Gemini error %s: %s", response.status_code, detail)
                 raise RuntimeError(f"Gemini error {response.status_code}: {detail}")
             result = response.json()
             break
@@ -169,6 +298,27 @@ async def _gemini_text(prompt: str, *, temperature: float = 0.85, max_tokens: in
         return result["candidates"][0]["content"]["parts"][0]["text"]
     except (KeyError, IndexError, TypeError) as exc:
         raise RuntimeError("Unexpected Gemini response shape") from exc
+
+
+async def _gemini_text(prompt: str, *, temperature: float = 0.85, max_tokens: int = 1600) -> str:
+    model = _env("GOOGLE_MODEL", "gemini-3.8-flash")
+    backend = resolve_gemini_backend()
+    if backend == "vertex":
+        return await _gemini_text_vertex(
+            prompt,
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+    if backend == "api_key":
+        return await _gemini_text_api_key(
+            prompt,
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+    # Exhaustive guard for future backends
+    raise RuntimeError(f"Unsupported Gemini backend: {backend}")
 
 
 async def suggest_copy(headline: str, body: str = "", count: int = 4) -> list[dict[str, str]]:

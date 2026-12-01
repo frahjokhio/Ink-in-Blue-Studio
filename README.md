@@ -10,8 +10,10 @@ You can:
 
 AI writing is powered by either:
 
-- **Gemini (default)** — Google Gemini API key
-- **ChatGPT (Codex)** — local Codex App Server using your ChatGPT / Codex CLI login (no OpenAI API billing key)
+- **Gemini (default)** — Google Vertex AI (ADC locally; Workload Identity Federation on Vercel), or optional AI Studio API key
+- **ChatGPT (Codex)** — local Codex App Server using your ChatGPT / Codex CLI login (no OpenAI API billing key). **Unavailable on Vercel.**
+
+Deploy guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ---
 
@@ -19,8 +21,9 @@ AI writing is powered by either:
 
 - Python **3.10+**
 - A modern browser
+- **For Gemini (recommended):** Google Cloud project with Vertex AI enabled + `gcloud` ADC login
+- **Optional:** Google AI Studio API key (fallback when Vertex is disabled)
 - **Optional:** [Codex CLI](https://github.com/openai/codex) installed and signed in (only needed for ChatGPT Codex)
-- **Optional:** a Google AI Studio / Gemini API key (only needed for Gemini)
 
 ---
 
@@ -93,21 +96,54 @@ Open: [http://127.0.0.1:8000](http://127.0.0.1:8000)
 
 ## Connect Gemini
 
+Gemini is the default AI provider in the UI. Choose one backend in `.env`.
+
+### Option A — Vertex AI + ADC (recommended)
+
+Uses your Google Cloud project credits / quota. No API key is sent from the app.
+
+1. Enable **Vertex AI API** on project `ink-in-blue-studio` (or your project).
+2. Authenticate Application Default Credentials:
+
+```bash
+gcloud auth application-default login
+gcloud auth application-default set-quota-project ink-in-blue-studio
+```
+
+3. Configure `.env`:
+
+```env
+GOOGLE_GENAI_USE_VERTEXAI=true
+GOOGLE_CLOUD_PROJECT=ink-in-blue-studio
+GOOGLE_CLOUD_LOCATION=global
+GOOGLE_MODEL=gemini-3.8-flash
+```
+
+4. Restart the app and keep **AI Provider → Gemini (Default)** selected.
+
+Notes:
+
+- Local credentials come from ADC. On Vercel, Vertex uses short-lived WIF credentials from the request OIDC token (no JSON key file).
+- The app never exposes credentials to the frontend.
+- If `global` does not serve your chosen model, try a regional location such as `us-central1`.
+- Install the SDK dependency: `pip install -r requirements.txt` (includes `google-genai` and `google-auth`).
+
+### Option B — Google AI Studio API key (fallback)
+
 1. Create an API key in [Google AI Studio](https://aistudio.google.com/apikey).
 2. Put it in `.env`:
 
 ```env
+GOOGLE_GENAI_USE_VERTEXAI=false
 GOOGLE_API_KEY=your_gemini_api_key_here
 GOOGLE_MODEL=gemini-3.8-flash
 ```
 
-3. Restart the app if it was already running.
-4. In the UI, keep **AI Provider → Gemini (Default)** selected.
+3. Restart the app.
 
 Notes:
 
-- Gemini is the default provider.
-- Free-tier keys have rate limits / quotas. If you see `429` / quota errors, wait and retry, or switch to Codex.
+- Free-tier AI Studio keys have rate limits / quotas (`429`). If that happens, wait and retry, use Vertex, or switch to Codex.
 
 ---
 
@@ -171,6 +207,18 @@ Notes:
 - If Codex is down, the app shows a clear error. It does **not** silently fall back to Gemini.
 - Codex can keep conversation context across slide generation, captions, and revisions.
 - Use **New conversation** in the top AI bar to start a fresh Codex thread.
+- On Vercel, Codex is marked unavailable in the UI and API (`503` if requested).
+
+---
+
+## Deploy to Vercel
+
+See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for:
+
+- Workload Identity Federation (preferred Vertex auth online)
+- Vercel env vars and OIDC
+- Optional AI Studio API-key fallback (confirm billing first)
+- Codex availability limits
 
 ---
 
@@ -180,9 +228,13 @@ Notes:
 |------|---------|
 | `app/main.py` | FastAPI routes + static UI |
 | `app/gemini.py` | Gemini generation |
+| `app/gcp_credentials.py` | Vertex ADC / Vercel WIF credentials |
+| `app/runtime.py` | Local vs Vercel flags |
 | `app/providers/` | Gemini / Codex provider routing |
 | `app/codex_client.py` | Codex App Server WebSocket client |
 | `start.py` | One-command startup (Codex + FastAPI) |
+| `vercel.json` | Vercel function limits |
+| `docs/DEPLOYMENT.md` | Production deploy guide |
 | `index.html` / `app.js` / `styles.css` | Studio UI |
 | `.env.example` | Env template (copy to `.env`) |
 

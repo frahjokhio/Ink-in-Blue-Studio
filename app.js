@@ -243,7 +243,7 @@
       fourth: "#FEF3C7",
       text: "#FFFFFF",
       subtext: "#F1F5F9",
-      pillBg: "rgba(15, 23, 42, 0.45)",
+      pillBg: "rgba(15, 23, 42, 0.72)",
       pillText: "#F8FAFC",
       highlight: "rgba(255, 255, 255, 0.22)",
       wash1: "radial-gradient(circle, rgba(248,250,252,0.18), transparent)",
@@ -253,6 +253,8 @@
       badgeText: "#0F172A",
       swatches: ["#FFFFFF", "#F1F5F9", "#BAE6FD", "#0F172A"],
       forDarkBg: true,
+      plateBg: "rgba(15, 23, 42, 0.78)",
+      bodyPlateBg: "rgba(15, 23, 42, 0.82)",
     },
     {
       id: "moonlit",
@@ -266,7 +268,7 @@
       fourth: "#FDE68A",
       text: "#F8FAFC",
       subtext: "#E0E7FF",
-      pillBg: "rgba(30, 27, 75, 0.5)",
+      pillBg: "rgba(30, 27, 75, 0.72)",
       pillText: "#EEF2FF",
       highlight: "rgba(199, 210, 254, 0.28)",
       wash1: "radial-gradient(circle, rgba(165,180,252,0.2), transparent)",
@@ -276,6 +278,8 @@
       badgeText: "#312E81",
       swatches: ["#F8FAFC", "#C7D2FE", "#A5B4FC", "#312E81"],
       forDarkBg: true,
+      plateBg: "rgba(24, 24, 54, 0.8)",
+      bodyPlateBg: "rgba(24, 24, 54, 0.84)",
     },
     {
       id: "champagne",
@@ -289,7 +293,7 @@
       fourth: "#A7F3D0",
       text: "#FFFDF7",
       subtext: "#FEF3C7",
-      pillBg: "rgba(28, 25, 23, 0.5)",
+      pillBg: "rgba(28, 25, 23, 0.72)",
       pillText: "#FFFBEB",
       highlight: "rgba(253, 230, 138, 0.3)",
       wash1: "radial-gradient(circle, rgba(253,230,138,0.22), transparent)",
@@ -299,6 +303,87 @@
       badgeText: "#78350F",
       swatches: ["#FFFDF7", "#FDE68A", "#FECACA", "#78350F"],
       forDarkBg: true,
+      plateBg: "rgba(28, 25, 23, 0.8)",
+      bodyPlateBg: "rgba(28, 25, 23, 0.84)",
+    },
+    // --- Photo-safe panels: opaque text plates for busy daylight photos ---
+    {
+      id: "parchment",
+      name: "Parchment Panel",
+      bannerName: "Parchment Panel — busy photo safe",
+      cardBg: "from-amber-50 to-stone-100",
+      borderActive: "border-amber-500",
+      primary: "#1E3A5F",
+      secondary: "#C47B5A",
+      tertiary: "#6D8B74",
+      fourth: "#FFF1E0",
+      text: "#14233A",
+      subtext: "#334155",
+      pillBg: "rgba(255, 248, 240, 0.96)",
+      pillText: "#1E3A5F",
+      highlight: "rgba(255, 241, 224, 0.95)",
+      wash1: "radial-gradient(circle, rgba(255,248,240,0.35), transparent)",
+      wash2: "radial-gradient(circle, rgba(196,123,90,0.12), transparent)",
+      wash3: "rgba(255,248,240,0.2)",
+      badgeBg: "#1E3A5F",
+      badgeText: "#FFFFFF",
+      swatches: ["#FFF8F0", "#14233A", "#1E3A5F", "#C47B5A"],
+      forDarkBg: false,
+      photoSafe: true,
+      plateBg: "rgba(255, 248, 240, 0.94)",
+      bodyPlateBg: "rgba(255, 248, 240, 0.94)",
+    },
+    {
+      id: "inkpanel",
+      name: "Deep Ink Panel",
+      bannerName: "Deep Ink Panel — busy photo safe",
+      cardBg: "from-slate-900 to-blue-950",
+      borderActive: "border-sky-400",
+      primary: "#F4EDE4",
+      secondary: "#B8D4E8",
+      tertiary: "#E8B4A2",
+      fourth: "#1E3A5F",
+      text: "#FFF8F0",
+      subtext: "#E8EEF5",
+      pillBg: "rgba(14, 28, 48, 0.92)",
+      pillText: "#F4EDE4",
+      highlight: "rgba(30, 58, 95, 0.55)",
+      wash1: "radial-gradient(circle, rgba(184,212,232,0.18), transparent)",
+      wash2: "radial-gradient(circle, rgba(244,237,228,0.12), transparent)",
+      wash3: "rgba(14,28,48,0.25)",
+      badgeBg: "#F4EDE4",
+      badgeText: "#0E1C30",
+      swatches: ["#0E1C30", "#FFF8F0", "#1E3A5F", "#B8D4E8"],
+      forDarkBg: true,
+      photoSafe: true,
+      plateBg: "rgba(14, 28, 48, 0.9)",
+      bodyPlateBg: "rgba(14, 28, 48, 0.9)",
+    },
+    {
+      id: "mosscream",
+      name: "Moss & Cream",
+      bannerName: "Moss & Cream — busy photo safe",
+      cardBg: "from-emerald-50 to-stone-100",
+      borderActive: "border-emerald-600",
+      primary: "#3F6E58",
+      secondary: "#C4785A",
+      tertiary: "#8FAE9B",
+      fourth: "#F5F2E8",
+      text: "#1C2E24",
+      subtext: "#3D5246",
+      pillBg: "rgba(245, 242, 232, 0.96)",
+      pillText: "#3F6E58",
+      highlight: "rgba(232, 240, 232, 0.95)",
+      wash1: "radial-gradient(circle, rgba(143,174,155,0.22), transparent)",
+      wash2: "radial-gradient(circle, rgba(196,120,90,0.12), transparent)",
+      wash3: "rgba(245,242,232,0.22)",
+      badgeBg: "#3F6E58",
+      badgeText: "#FFFFFF",
+      swatches: ["#F5F2E8", "#1C2E24", "#3F6E58", "#C4785A"],
+      forDarkBg: false,
+      photoSafe: true,
+      plateBg: "rgba(245, 242, 232, 0.94)",
+      bodyPlateBg: "rgba(245, 242, 232, 0.94)",
     },
   ];
 
@@ -372,11 +457,20 @@
     studioStep: "design",
     ideaOutlines: [],
     ideaSlideCount: 5,
+    lastIdeaPrompt: "",
     captionText: "",
     captionTone: "gentle",
     captionHashtags: [],
     aiProvider: "gemini",
     aiConversationId: null,
+    providerAvailability: {
+      gemini: true,
+      codex: true,
+    },
+    providerReasons: {
+      gemini: "",
+      codex: "",
+    },
   };
 
   const BRAND_MEMORY_KEY = "ink_in_blue_brand_memory_v1";
@@ -549,6 +643,26 @@
     return PALETTES.find((p) => p.id === state.paletteId) || PALETTES[0];
   }
 
+  function flatlayTextShadow(lightInk) {
+    // Halo on the glyphs only — not a background plate behind the text.
+    if (lightInk) {
+      return "0 1px 2px rgba(0,0,0,0.75), 0 0 10px rgba(0,0,0,0.45), 0 4px 16px rgba(0,0,0,0.35)";
+    }
+    return "0 0 2px rgba(255,255,255,0.95), 0 1px 2px rgba(255,255,255,0.9), 0 0 14px rgba(255,252,248,0.7), 0 2px 8px rgba(15,23,42,0.18)";
+  }
+
+  function flatlayReadableText(pal, kind) {
+    // Busy photos need near-black (or cream-on-dark). Mid sage/brown washes out.
+    const lightInk = Boolean(pal.forDarkBg);
+    if (lightInk) {
+      return kind === "body" ? pal.subtext || "#F1F5F9" : pal.text || "#FFFFFF";
+    }
+    if (kind === "body") {
+      return "#142033";
+    }
+    return "#0B1220";
+  }
+
   function currentSlide() {
     return state.slides[state.activeSlideIndex] || state.slides[0];
   }
@@ -620,7 +734,11 @@
             .join("")}
         </div>
         ${
-          p.forDarkBg
+          p.photoSafe
+            ? `<span class="text-[9px] font-bold uppercase tracking-wider ${
+                isActive ? (p.forDarkBg ? "text-sky-200" : "text-amber-700") : "text-gray-400"
+              }">Busy photo safe</span>`
+            : p.forDarkBg
             ? `<span class="text-[9px] font-bold uppercase tracking-wider ${
                 isActive ? "text-sky-200" : "text-gray-400"
               }">For dark / busy photos</span>`
@@ -754,7 +872,12 @@
     }
 
     const lightInk = Boolean(pal.forDarkBg);
-    const textShadow = lightInk
+    const photoType = isFlatlay;
+    const titleColor = photoType ? flatlayReadableText(pal, "title") : pal.text;
+    const bodyColor = photoType ? flatlayReadableText(pal, "body") : pal.subtext;
+    const textShadow = photoType
+      ? flatlayTextShadow(lightInk)
+      : lightInk
       ? "0 1px 2px rgba(0,0,0,0.55), 0 6px 18px rgba(0,0,0,0.35)"
       : "none";
 
@@ -798,7 +921,7 @@
 
     // Headline + Optional Paint Swatch — keep clear air above/below when the wash is on
     el.canvasHeadline.textContent = slide.headline || "Untitled Story Hook";
-    el.canvasHeadline.style.color = pal.text;
+    el.canvasHeadline.style.color = titleColor;
     el.canvasHeadline.style.textShadow = textShadow;
     el.highlightSwatch.classList.toggle("hidden", !state.showSwatch);
     el.highlightSwatch.style.backgroundColor = pal.highlight;
@@ -807,6 +930,12 @@
     }
     if (el.headlineWrap) {
       el.headlineWrap.style.marginBottom = state.showSwatch ? "1.75rem" : "1.15rem";
+      // No translucent plate behind title — contrast comes from color + halo only.
+      el.headlineWrap.style.backgroundColor = "transparent";
+      el.headlineWrap.style.padding = "0";
+      el.headlineWrap.style.borderRadius = "0";
+      el.headlineWrap.style.boxShadow = "none";
+      el.headlineWrap.style.backdropFilter = "none";
     }
     // Droplets
     el.drop1.style.backgroundColor = pal.primary;
@@ -819,20 +948,20 @@
     el.canvasBody.classList.toggle("hidden", !hasBody);
     el.canvasBody.textContent = bodyText;
     el.canvasBody.style.whiteSpace = "pre-wrap";
-    el.canvasBody.style.color = pal.subtext;
-    el.canvasBody.style.textShadow = lightInk ? "0 1px 2px rgba(0,0,0,0.4)" : "none";
+    el.canvasBody.style.color = bodyColor;
+    el.canvasBody.style.textShadow = photoType
+      ? flatlayTextShadow(lightInk)
+      : lightInk
+      ? "0 1px 2px rgba(0,0,0,0.4)"
+      : "none";
     if (!hasBody) {
       // Keep styles reset so an empty field never leaves a blank card behind.
       el.canvasBody.style.backgroundColor = "transparent";
       el.canvasBody.style.padding = "0";
       el.canvasBody.style.boxShadow = "none";
       el.canvasBody.style.backdropFilter = "none";
-    } else if (lightInk) {
-      el.canvasBody.style.backgroundColor = "rgba(15, 23, 42, 0.42)";
-      el.canvasBody.style.padding = "1.05rem 1.25rem";
-      el.canvasBody.style.boxShadow = "0 2px 14px rgba(0,0,0,0.22)";
-      el.canvasBody.style.backdropFilter = "blur(4px)";
     } else if (isFlatlay) {
+      // No transparent card behind description on photos.
       el.canvasBody.style.backgroundColor = "transparent";
       el.canvasBody.style.padding = "0.35rem 0.5rem";
       el.canvasBody.style.boxShadow = "none";
@@ -1283,9 +1412,22 @@
   function syncProviderUi() {
     const provider = selectedAiProvider();
     document.querySelectorAll(".ai-provider-pill").forEach((btn) => {
-      const active = btn.getAttribute("data-provider") === provider;
+      const id = btn.getAttribute("data-provider") || "gemini";
+      const available = state.providerAvailability[id] !== false;
+      const active = id === provider;
+      btn.disabled = !available;
+      btn.setAttribute("aria-disabled", available ? "false" : "true");
       btn.setAttribute("aria-pressed", active ? "true" : "false");
       btn.classList.toggle("is-active", active);
+      btn.classList.toggle("is-unavailable", !available);
+      const reason = state.providerReasons[id] || "";
+      if (!available && reason) {
+        btn.title = reason;
+      } else if (id === "codex") {
+        btn.title = "Local Codex App Server";
+      } else {
+        btn.title = "Gemini (Default)";
+      }
     });
     const newBtn = document.getElementById("btn-ai-new-conversation");
     if (newBtn) {
@@ -1294,7 +1436,11 @@
   }
 
   function setAiProvider(provider) {
-    const next = provider === "codex" ? "codex" : "gemini";
+    let next = provider === "codex" ? "codex" : "gemini";
+    if (next === "codex" && state.providerAvailability.codex === false) {
+      showToast(state.providerReasons.codex || "ChatGPT (Codex) is unavailable here");
+      next = "gemini";
+    }
     if (next !== state.aiProvider) {
       state.aiProvider = next;
       // Provider-specific conversations are not interchangeable.
@@ -1302,6 +1448,35 @@
     } else {
       syncProviderUi();
     }
+  }
+
+  async function loadProviderAvailability() {
+    try {
+      const res = await fetch("/api/providers");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error("providers request failed");
+      const list = Array.isArray(data.providers) ? data.providers : [];
+      list.forEach((item) => {
+        if (!item || !item.id) return;
+        const id = item.id === "codex" ? "codex" : "gemini";
+        state.providerAvailability[id] = item.available !== false;
+        state.providerReasons[id] = typeof item.reason === "string" ? item.reason : "";
+      });
+      if (data.runtime && data.runtime.codex_available === false) {
+        state.providerAvailability.codex = false;
+        if (!state.providerReasons.codex) {
+          state.providerReasons.codex =
+            "ChatGPT (Codex) is unavailable on Vercel. Use Gemini, or run locally.";
+        }
+      }
+    } catch (_err) {
+      // Keep optimistic local defaults if the endpoint is unreachable.
+    }
+    if (state.aiProvider === "codex" && state.providerAvailability.codex === false) {
+      state.aiProvider = "gemini";
+      state.aiConversationId = null;
+    }
+    syncProviderUi();
   }
 
   function apiErrorMessage(data, fallback) {
@@ -1441,6 +1616,36 @@
     return c;
   }
 
+  function drawHaloText(ctx, text, x, y, { fill, lightInk, photoType }) {
+    if (photoType) {
+      ctx.save();
+      if (lightInk) {
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = "rgba(0,0,0,0.55)";
+        ctx.lineJoin = "round";
+        ctx.miterLimit = 2;
+        ctx.strokeText(text, x, y);
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 3;
+      } else {
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = "rgba(255,252,248,0.92)";
+        ctx.lineJoin = "round";
+        ctx.miterLimit = 2;
+        ctx.strokeText(text, x, y);
+        ctx.shadowColor = "rgba(255,252,248,0.35)";
+        ctx.shadowBlur = 10;
+      }
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  }
+
   async function renderSlideToPng(slideIndex) {
     await document.fonts.ready;
     const pal = currentPalette();
@@ -1449,6 +1654,8 @@
     const W = 2160;
     const H = state.ratio === "4:5" ? 2700 : 2160;
     const isFlatlay = state.bgMode === "flatlay";
+    const titleColor = isFlatlay ? flatlayReadableText(pal, "title") : pal.text;
+    const bodyColor = isFlatlay ? flatlayReadableText(pal, "body") : pal.subtext;
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
@@ -1468,13 +1675,13 @@
         ctx.fillRect(0, 0, W, H);
       }
       if (state.bgFrost) {
-        // Soft blur + light veil so export matches the frosted preview (not washed out).
+        // Gentle blur + light veil — keep photo detail, don’t wash type contrast away.
         try {
           const blurred = document.createElement("canvas");
           blurred.width = W;
           blurred.height = H;
           const bctx = blurred.getContext("2d");
-          bctx.filter = "blur(14px) saturate(1.08)";
+          bctx.filter = "blur(7px) saturate(1.05)";
           bctx.drawImage(canvas, 0, 0);
           bctx.filter = "none";
           ctx.clearRect(0, 0, W, H);
@@ -1490,9 +1697,9 @@
           H * 0.48,
           Math.min(W, H) * 0.75
         );
-        frost.addColorStop(0, "rgba(255, 252, 248, 0.28)");
-        frost.addColorStop(0.55, "rgba(255, 250, 245, 0.16)");
-        frost.addColorStop(1, "rgba(255, 248, 242, 0.08)");
+        frost.addColorStop(0, "rgba(255, 252, 248, 0.18)");
+        frost.addColorStop(0.55, "rgba(255, 250, 245, 0.1)");
+        frost.addColorStop(1, "rgba(255, 248, 242, 0.04)");
         ctx.fillStyle = frost;
         ctx.fillRect(0, 0, W, H);
       }
@@ -1623,14 +1830,16 @@
     }
 
     // 5. Headline + Optional Swatch (extra padding so headline isn't flush to the paint wash edge)
-    if (state.showSwatch && headLines.length > 0) {
-      let maxHeadW = 0;
+    let maxHeadW = 0;
+    if (headLines.length > 0) {
       ctx.save();
       ctx.font = headFont;
       headLines.forEach((line) => {
         maxHeadW = Math.max(maxHeadW, ctx.measureText(line).width);
       });
       ctx.restore();
+    }
+    if (state.showSwatch && headLines.length > 0) {
       const swatchPadX = 64;
       const swatchPadY = 42;
       const swatchW = maxHeadW + swatchPadX * 2;
@@ -1645,17 +1854,20 @@
     }
 
     ctx.save();
-    if (lightInk) {
+    if (lightInk && !isFlatlay) {
       ctx.shadowColor = "rgba(0,0,0,0.55)";
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 4;
     }
     ctx.font = headFont;
-    ctx.fillStyle = pal.text;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     headLines.forEach((line, i) => {
-      ctx.fillText(line, W / 2, yCursor + i * headLineH);
+      drawHaloText(ctx, line, W / 2, yCursor + i * headLineH, {
+        fill: titleColor,
+        lightInk,
+        photoType: isFlatlay,
+      });
     });
     ctx.restore();
     yCursor += headH + gapAfterHead;
@@ -1679,10 +1891,10 @@
     yCursor += 50;
 
     // 7. Body Text — skip entirely when Story / Body Copy is empty
-    const bodyPadX = lightInk || !isFlatlay ? 56 : 0;
-    const bodyPadY = lightInk || !isFlatlay ? 44 : 0;
+    const bodyPadX = !isFlatlay && bodyLines.length ? 56 : 0;
+    const bodyPadY = !isFlatlay && bodyLines.length ? 44 : 0;
     if (bodyLines.length) {
-      if (lightInk || !isFlatlay) {
+      if (!isFlatlay) {
         let maxLineW = 0;
         ctx.save();
         ctx.font = '500 48px "DM Sans", sans-serif';
@@ -1701,16 +1913,19 @@
         ctx.restore();
       }
       ctx.save();
-      if (lightInk) {
+      if (lightInk && !isFlatlay) {
         ctx.shadowColor = "rgba(0,0,0,0.4)";
         ctx.shadowBlur = 10;
       }
       ctx.font = '500 48px "DM Sans", sans-serif';
-      ctx.fillStyle = pal.subtext;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       bodyLines.forEach((line, i) => {
-        ctx.fillText(line, W / 2, yCursor + i * bodyLineH);
+        drawHaloText(ctx, line, W / 2, yCursor + i * bodyLineH, {
+          fill: bodyColor,
+          lightInk,
+          photoType: isFlatlay,
+        });
       });
       ctx.restore();
       yCursor += bodyH + (bodyPadY ? 46 + bodyPadY : 46);
@@ -2091,6 +2306,7 @@
       headline: item.headline || "",
       body: item.body || "",
     }));
+    if (promptText) state.lastIdeaPrompt = promptText;
     renderIdeaOutlines();
     if (promptText) {
       appendIdeaChat("user", promptText);
@@ -2099,6 +2315,38 @@
         `Here’s a ${state.ideaOutlines.length}-slide carousel outline in Ink in Blue tone. Edit any card, then Continue to Design Canvas.`
       );
     }
+  }
+
+  async function saveIdeaSlidesToServer({ source = "manual", quiet = false } = {}) {
+    if (!state.ideaOutlines.length) {
+      if (!quiet) showToast("Generate or add slides first");
+      return null;
+    }
+    const provider = selectedAiProvider();
+    const payload = {
+      idea: state.lastIdeaPrompt || (ideaChatInput?.value || "").trim() || "",
+      provider,
+      source,
+      title: (state.ideaOutlines[0]?.headline || "").trim(),
+      slides: state.ideaOutlines.map((item) => ({
+        role: item.role || "",
+        headline: item.headline || "",
+        body: item.body || "",
+      })),
+    };
+    const res = await fetch("/api/saved-carousels", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(apiErrorMessage(data, "Could not save slides"));
+    }
+    if (!quiet) {
+      showToast(`Saved ${data.slide_count || payload.slides.length} slides to disk`);
+    }
+    return data;
   }
 
   async function requestIdeaSlides() {
@@ -2133,7 +2381,19 @@
       rememberConversationId(data);
       applyIdeaSlidesFromApi(data.slides || [], prompt);
       if (ideaChatInput) ideaChatInput.value = "";
-      showToast(`Generated ${(data.slides || []).length} AI slides`);
+      const count = (data.slides || []).length;
+      try {
+        const saved = await saveIdeaSlidesToServer({ source: "generate", quiet: true });
+        if (saved && saved.id) {
+          showToast(`Generated ${count} slides · saved to disk`);
+        } else {
+          showToast(`Generated ${count} AI slides`);
+        }
+      } catch (saveErr) {
+        showToast(
+          `Generated ${count} slides, but save failed: ${saveErr.message || "unknown error"}`
+        );
+      }
     } catch (err) {
       showToast(err.message || "Idea AI failed");
     } finally {
@@ -2432,6 +2692,17 @@
       ideaChatInput?.focus();
     });
   });
+  document.getElementById("btn-idea-save-slides")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btn-idea-save-slides");
+    if (btn) btn.disabled = true;
+    try {
+      await saveIdeaSlidesToServer({ source: "manual" });
+    } catch (err) {
+      showToast(err.message || "Could not save slides");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
   document.getElementById("btn-idea-add-slide")?.addEventListener("click", () => {
     if (state.ideaOutlines.length >= 6) {
       showToast("Maximum 6 slides");
@@ -2474,4 +2745,5 @@
   renderHashtagBuckets();
   updateBrandMemoryCount();
   setStepActive("design");
+  loadProviderAvailability();
 })();

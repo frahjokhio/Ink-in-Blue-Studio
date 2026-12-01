@@ -15,3 +15,7 @@ stitch-*.reference.html
 htmlcov/
 .DS_Store
 Thumbs.db
+
+# Saved carousel outlines (kept on disk locally; do not commit content)
+data/saved-carousels/*.json
+!data/saved-carousels/.gitkeep
