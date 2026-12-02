@@ -787,8 +787,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = isActive
-        ? `palette-card active border-2 border-pink-500 bg-pink-50/50 rounded-2xl p-2.5 flex flex-col gap-1.5 text-left shadow-sm transition`
-        : `palette-card border border-[#ebdccf] rounded-2xl p-2.5 flex flex-col gap-1.5 cursor-pointer hover:border-slate-400 bg-[#fdfbf7] transition text-left`;
+        ? `palette-card active border-2 border-pink-500 bg-pink-50/50 rounded-xl p-1.5 flex flex-col gap-1 text-left shadow-sm transition`
+        : `palette-card border border-[#ebdccf] rounded-xl p-1.5 flex flex-col gap-1 cursor-pointer hover:border-slate-400 bg-[#fdfbf7] transition text-left`;
 
       const titleColor = p.forDarkBg
         ? isActive
@@ -804,32 +804,27 @@
         : isActive
         ? p.primary
         : "#9CA3AF";
+      const tip = p.photoSafe
+        ? "Busy photo safe"
+        : p.forDarkBg
+        ? "For dark / busy photos"
+        : "";
+      btn.title = tip ? `${p.name} — ${tip}` : p.name;
       btn.innerHTML = `
         <div class="flex items-center justify-between gap-1">
-          <span class="text-xs font-bold truncate" style="color:${titleColor}">${p.name}</span>
-          <span class="material-symbols-outlined text-sm" style="color:${iconColor}">
+          <span class="text-[10px] font-bold truncate leading-tight" style="color:${titleColor}">${p.name}</span>
+          <span class="material-symbols-outlined text-xs shrink-0" style="color:${iconColor}">
             ${isActive ? "check_circle" : "radio_button_unchecked"}
           </span>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1">
           ${p.swatches
             .map(
               (hex) =>
-                `<span class="w-5 h-5 rounded-full shadow-inner ring-1 ring-black/10" style="background-color:${hex}"></span>`
+                `<span class="w-3.5 h-3.5 rounded-full shadow-inner ring-1 ring-black/10 shrink-0" style="background-color:${hex}"></span>`
             )
             .join("")}
         </div>
-        ${
-          p.photoSafe
-            ? `<span class="text-[9px] font-bold uppercase tracking-wider ${
-                isActive ? (p.forDarkBg ? "text-sky-200" : "text-amber-700") : "text-gray-400"
-              }">Busy photo safe</span>`
-            : p.forDarkBg
-            ? `<span class="text-[9px] font-bold uppercase tracking-wider ${
-                isActive ? "text-sky-200" : "text-gray-400"
-              }">For dark / busy photos</span>`
-            : ""
-        }
       `;
 
       btn.addEventListener("click", () => {
@@ -878,8 +873,10 @@
     const isFlatlay = state.bgMode === "flatlay";
 
     // Banner labels
-    el.bannerTemplate.textContent = TEMPLATE_DEFAULTS[state.template].name;
-    el.bannerPalette.textContent = pal.bannerName;
+    if (el.bannerTemplate) {
+      el.bannerTemplate.textContent = TEMPLATE_DEFAULTS[state.template]?.name || "Storytelling";
+    }
+    if (el.bannerPalette) el.bannerPalette.textContent = pal.bannerName;
 
     // Aspect ratio & download button label
     if (state.ratio === "4:5") {
@@ -1195,31 +1192,39 @@
     state.ratio = ratio;
     const is11 = ratio === "1:1";
 
-    el.btnRatio11.className = is11
-      ? "px-4 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
-      : "px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5";
-    el.btnRatio11.innerHTML = is11
-      ? '<span class="w-2.5 h-2.5 border-2 border-white rounded-[2px]"></span><span>1:1 Feed Post</span>'
-      : '<span class="w-2.5 h-2.5 border-2 border-slate-400 rounded-[2px]"></span><span>1:1 Feed Post</span>';
-    el.btnRatio45.className = !is11
-      ? "px-4 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
-      : "px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5";
-    el.btnRatio45.innerHTML = !is11
-      ? '<span class="w-2.5 h-3.5 border-2 border-white rounded-[2px]"></span><span>4:5 Portrait</span>'
-      : '<span class="w-2.5 h-3.5 border-2 border-slate-400 rounded-[2px]"></span><span>4:5 Portrait</span>';
+    if (el.btnRatio11) {
+      el.btnRatio11.className = is11
+        ? "px-3 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
+        : "px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5";
+      el.btnRatio11.innerHTML = is11
+        ? '<span class="w-2.5 h-2.5 border-2 border-white rounded-[2px]"></span><span>1:1</span>'
+        : '<span class="w-2.5 h-2.5 border-2 border-slate-400 rounded-[2px]"></span><span>1:1</span>';
+    }
+    if (el.btnRatio45) {
+      el.btnRatio45.className = !is11
+        ? "px-3 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
+        : "px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5";
+      el.btnRatio45.innerHTML = !is11
+        ? '<span class="w-2.5 h-3.5 border-2 border-white rounded-[2px]"></span><span>4:5</span>'
+        : '<span class="w-2.5 h-3.5 border-2 border-slate-400 rounded-[2px]"></span><span>4:5</span>';
+    }
 
-    el.topRatio11.className = is11
-      ? "px-2.5 py-1 rounded-full bg-emerald-500 text-white font-semibold flex items-center gap-1"
-      : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 flex items-center gap-1";
-    el.topRatio11.innerHTML = is11
-      ? '<span class="w-2.5 h-2.5 border-2 border-white rounded-[2px] inline-block"></span> 1:1'
-      : '<span class="w-2.5 h-2.5 border-2 border-slate-400 rounded-[2px] inline-block"></span> 1:1';
-    el.topRatio45.className = !is11
-      ? "px-2.5 py-1 rounded-full bg-emerald-500 text-white font-semibold flex items-center gap-1"
-      : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 flex items-center gap-1";
-    el.topRatio45.innerHTML = !is11
-      ? '<span class="w-2.5 h-3.5 border-2 border-white rounded-[2px] inline-block"></span> 4:5'
-      : '<span class="w-2.5 h-3.5 border-2 border-slate-400 rounded-[2px] inline-block"></span> 4:5';
+    if (el.topRatio11) {
+      el.topRatio11.className = is11
+        ? "px-2.5 py-1 rounded-full bg-emerald-500 text-white font-semibold flex items-center gap-1"
+        : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 flex items-center gap-1";
+      el.topRatio11.innerHTML = is11
+        ? '<span class="w-2.5 h-2.5 border-2 border-white rounded-[2px] inline-block"></span> 1:1'
+        : '<span class="w-2.5 h-2.5 border-2 border-slate-400 rounded-[2px] inline-block"></span> 1:1';
+    }
+    if (el.topRatio45) {
+      el.topRatio45.className = !is11
+        ? "px-2.5 py-1 rounded-full bg-emerald-500 text-white font-semibold flex items-center gap-1"
+        : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 flex items-center gap-1";
+      el.topRatio45.innerHTML = !is11
+        ? '<span class="w-2.5 h-3.5 border-2 border-white rounded-[2px] inline-block"></span> 4:5'
+        : '<span class="w-2.5 h-3.5 border-2 border-slate-400 rounded-[2px] inline-block"></span> 4:5';
+    }
 
     renderCanvas();
   }
@@ -1228,10 +1233,10 @@
     btn.addEventListener("click", () => selectTemplate(btn.dataset.template));
   });
 
-  el.btnRatio11.addEventListener("click", () => setRatio("1:1"));
-  el.topRatio11.addEventListener("click", () => setRatio("1:1"));
-  el.btnRatio45.addEventListener("click", () => setRatio("4:5"));
-  el.topRatio45.addEventListener("click", () => setRatio("4:5"));
+  el.btnRatio11?.addEventListener("click", () => setRatio("1:1"));
+  el.topRatio11?.addEventListener("click", () => setRatio("1:1"));
+  el.btnRatio45?.addEventListener("click", () => setRatio("4:5"));
+  el.topRatio45?.addEventListener("click", () => setRatio("4:5"));
 
   // Base Flatlay / Brand Mark Controls
   el.btnBgFlatlay.addEventListener("click", () => {
@@ -1330,22 +1335,25 @@
   el.fontBodySizeDown?.addEventListener("click", () => nudgeFontSize("fontBodySize", -5));
   el.fontBodySizeUp?.addEventListener("click", () => nudgeFontSize("fontBodySize", 5));
 
-  document.querySelectorAll(".texture-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.texture = btn.dataset.texture;
-      document.querySelectorAll(".texture-btn").forEach((b) => {
-        const active = b.dataset.texture === state.texture;
-        if (active) {
-          b.className =
-            "texture-btn active py-1.5 px-2 rounded-xl bg-pink-50 border-2 border-pink-500 text-pink-700 font-bold";
-        } else {
-          b.className =
-            "texture-btn py-1.5 px-2 rounded-xl bg-white border border-[#ebdccf] text-slate-600 hover:bg-slate-50 font-medium";
-        }
-      });
-      renderCanvas();
+  function setTypeLayerTab(tabId) {
+    const id = tabId === "headline" || tabId === "body" ? tabId : "tag";
+    document.querySelectorAll(".type-layer-tab").forEach((btn) => {
+      const on = btn.dataset.typeTab === id;
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.className = on
+        ? "type-layer-tab is-active px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-white text-slate-800 shadow-sm"
+        : "type-layer-tab px-1.5 py-1.5 rounded-lg text-[10px] font-semibold text-slate-600 hover:text-slate-900";
     });
+    document.querySelectorAll(".type-layer-panel").forEach((panel) => {
+      const on = panel.dataset.typePanel === id;
+      panel.classList.toggle("hidden", !on);
+      panel.classList.toggle("flex", on);
+    });
+  }
+  document.querySelectorAll(".type-layer-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setTypeLayerTab(btn.dataset.typeTab));
   });
+  setTypeLayerTab("tag");
 
   el.toggleFlourish.addEventListener("change", (e) => {
     state.showFlourish = e.target.checked;
@@ -1670,12 +1678,12 @@
     el.btnAiSuggest.addEventListener("click", requestAiSuggestions);
   }
 
-  // Zoom
-  el.btnZoomOut.addEventListener("click", () => {
+  // Zoom (top navbar)
+  el.btnZoomOut?.addEventListener("click", () => {
     state.zoom = Math.max(75, state.zoom - 10);
     renderCanvas();
   });
-  el.btnZoomIn.addEventListener("click", () => {
+  el.btnZoomIn?.addEventListener("click", () => {
     state.zoom = Math.min(115, state.zoom + 10);
     renderCanvas();
   });
@@ -2292,7 +2300,7 @@
     saveSnapshot("Version");
     renderHistoryModal();
   });
-  document.getElementById("btn-history").addEventListener("click", () => {
+  document.getElementById("btn-history")?.addEventListener("click", () => {
     renderHistoryModal();
     el.historyModal.classList.remove("hidden");
   });
