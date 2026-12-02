@@ -507,15 +507,67 @@
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200">Artisan Fonts</span>
             </div>
 
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1" for="font-select">FONT STYLE</label>
-              <div class="relative">
-                <select id="font-select" class="w-full text-xs rounded-xl border border-[#ebdccf] py-2 px-3 bg-white font-medium text-slate-800 focus:border-pink-500 focus:ring-pink-500 appearance-none">
-                  <option value="playfair">Playfair Display &amp; DM Sans (Calm Editorial)</option>
-                  <option value="handcrafted">Caveat &amp; DM Sans (Playful Painterly)</option>
-                  <option value="modern">DM Sans Bold &amp; Clean Pop (Modern Studio)</option>
-                </select>
-                <span class="material-symbols-outlined absolute right-3 top-2 text-slate-400 pointer-events-none text-base">expand_more</span>
+            <div class="flex flex-col gap-3">
+              <p class="text-[11px] font-bold text-slate-600">TYPE (family + size per layer)</p>
+
+              <div class="rounded-2xl border border-[#ebe3d4] bg-[#fdfbf7] p-3 flex flex-col gap-2">
+                <label class="block text-[10px] font-semibold text-slate-500" for="font-tag-select">1. Top label</label>
+                <div class="relative">
+                  <select id="font-tag-select" class="w-full text-xs rounded-xl border border-[#ebdccf] py-2 px-3 bg-white font-medium text-slate-800 focus:border-pink-500 focus:ring-pink-500 appearance-none">
+                    <option value="dm-sans" selected>DM Sans</option>
+                    <option value="playfair">Playfair Display</option>
+                    <option value="caveat">Caveat</option>
+                  </select>
+                  <span class="material-symbols-outlined absolute right-3 top-2 text-slate-400 pointer-events-none text-base">expand_more</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold text-slate-500">Size</span>
+                  <div class="inline-flex items-center gap-1">
+                    <button id="font-tag-size-down" class="w-7 h-7 rounded-full border border-[#ebdccf] bg-white text-slate-700 text-sm font-bold hover:bg-pink-50" type="button" aria-label="Smaller label">−</button>
+                    <span id="font-tag-size-label" class="min-w-[3.2rem] text-center text-[11px] font-bold text-slate-700">100%</span>
+                    <button id="font-tag-size-up" class="w-7 h-7 rounded-full border border-[#ebdccf] bg-white text-slate-700 text-sm font-bold hover:bg-pink-50" type="button" aria-label="Larger label">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-[#ebe3d4] bg-[#fdfbf7] p-3 flex flex-col gap-2">
+                <label class="block text-[10px] font-semibold text-slate-500" for="font-headline-select">2. Headline</label>
+                <div class="relative">
+                  <select id="font-headline-select" class="w-full text-xs rounded-xl border border-[#ebdccf] py-2 px-3 bg-white font-medium text-slate-800 focus:border-pink-500 focus:ring-pink-500 appearance-none">
+                    <option value="playfair" selected>Playfair Display</option>
+                    <option value="caveat">Caveat</option>
+                    <option value="dm-sans">DM Sans</option>
+                  </select>
+                  <span class="material-symbols-outlined absolute right-3 top-2 text-slate-400 pointer-events-none text-base">expand_more</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold text-slate-500">Size</span>
+                  <div class="inline-flex items-center gap-1">
+                    <button id="font-headline-size-down" class="w-7 h-7 rounded-full border border-[#ebdccf] bg-white text-slate-700 text-sm font-bold hover:bg-pink-50" type="button" aria-label="Smaller headline">−</button>
+                    <span id="font-headline-size-label" class="min-w-[3.2rem] text-center text-[11px] font-bold text-slate-700">100%</span>
+                    <button id="font-headline-size-up" class="w-7 h-7 rounded-full border border-[#ebdccf] bg-white text-slate-700 text-sm font-bold hover:bg-pink-50" type="button" aria-label="Larger headline">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-[#ebe3d4] bg-[#fdfbf7] p-3 flex flex-col gap-2">
+                <label class="block text-[10px] font-semibold text-slate-500" for="font-body-select">3. Body / description</label>
+                <div class="relative">
+                  <select id="font-body-select" class="w-full text-xs rounded-xl border border-[#ebdccf] py-2 px-3 bg-white font-medium text-slate-800 focus:border-pink-500 focus:ring-pink-500 appearance-none">
+                    <option value="dm-sans" selected>DM Sans</option>
+                    <option value="playfair">Playfair Display</option>
+                    <option value="caveat">Caveat</option>
+                  </select>
+                  <span class="material-symbols-outlined absolute right-3 top-2 text-slate-400 pointer-events-none text-base">expand_more</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold text-slate-500">Size</span>
+                  <div class="inline-flex items-center gap-1">
+                    <button id="font-body-size-down" class="w-7 h-7 rounded-full border border-[#ebdccf] bg-white text-slate-700 text-sm font-bold hover:bg-pink-50" type="button" aria-label="Smaller body">−</button>
+                    <span id="font-body-size-label" class="min-w-[3.2rem] text-center text-[11px] font-bold text-slate-700">100%</span>
+                    <button id="font-body-size-up" class="w-7 h-7 rounded-full border border-[#ebdccf] bg-white text-slate-700 text-sm font-bold hover:bg-pink-50" type="button" aria-label="Larger body">+</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -682,14 +734,14 @@
                 <!-- 4) CENTER SAFE-ZONE FOR TEXT ON THE OPEN SUNLIT WATERCOLOR PAPER -->
                 <div id="canvas-text-safezone" class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-10 md:px-12 pt-14 pb-8">
                   <!-- Optional Small Top Pill -->
-                  <div id="canvas-tag-pill" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border mb-5 shadow-2xs">
-                    <span id="canvas-tag-text" class="text-[10px] uppercase tracking-[0.14em] font-extrabold">5-Minute Art Break</span>
+                  <div id="canvas-tag-pill" class="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full border mb-5 shadow-2xs mx-auto">
+                    <span id="canvas-tag-text" class="uppercase tracking-[0.14em] font-extrabold leading-none">5-Minute Art Break</span>
                   </div>
 
                   <!-- Headline + Optional Paint Swatch -->
-                  <div id="canvas-headline-wrap" class="relative inline-block mb-5">
+                  <div id="canvas-headline-wrap" class="relative mb-5 mx-auto text-center max-w-[330px] w-full">
                     <div id="canvas-highlight-swatch" class="hidden absolute -inset-x-5 -inset-y-3.5 rounded-2xl -rotate-1 pointer-events-none"></div>
-                    <h2 id="canvas-headline" class="relative font-serif-display text-2xl md:text-[30px] font-bold tracking-tight leading-snug max-w-[330px]">
+                    <h2 id="canvas-headline" class="relative font-bold tracking-tight leading-snug text-center w-full mx-auto">
                       Who decided you need talent to paint?
                     </h2>
                   </div>
@@ -702,7 +754,7 @@
                   </div>
 
                   <!-- Body Copy -->
-                  <p id="canvas-body" class="text-xs md:text-[13.5px] max-w-[460px] w-full leading-relaxed font-medium px-3 md:px-4 py-3 rounded-2xl whitespace-pre-wrap">
+                  <p id="canvas-body" class="max-w-[460px] w-full leading-relaxed font-medium px-3 md:px-4 py-3 rounded-2xl whitespace-pre-wrap text-center mx-auto">
                     You don't need hours. You don't need artistic skills. You only need five quiet minutes and your favorite pigments. We'll handle the rest — just enjoy the calm.
                   </p>
 

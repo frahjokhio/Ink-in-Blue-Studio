@@ -48,28 +48,49 @@
   opacity: 0.28;
 }
 
-.font-pair-playfair #canvas-headline {
-  font-family: 'Playfair Display', serif;
-}
-.font-pair-playfair #canvas-body {
-  font-family: 'DM Sans', sans-serif;
+/* Per-layer fonts/sizes are applied in JS (inline !important) so they beat Tailwind */
+#canvas-text-safezone {
+  text-align: center;
 }
 
-.font-pair-handcrafted #canvas-headline {
-  font-family: 'Caveat', cursive;
-  font-size: 2.35rem;
-  line-height: 1.06;
-}
-.font-pair-handcrafted #canvas-body {
-  font-family: 'DM Sans', sans-serif;
+#canvas-tag-pill {
+  align-self: center;
 }
 
-.font-pair-modern #canvas-headline {
-  font-family: 'DM Sans', sans-serif;
+#canvas-tag-text,
+#canvas-headline,
+#canvas-body {
+  font-family: inherit;
+  text-align: center;
+}
+
+#canvas-headline-wrap {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+#canvas-headline {
+  line-height: 1.15;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#canvas-body {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#canvas-tag-text[data-font="caveat"] {
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+#canvas-headline[data-font="dm-sans"] {
   letter-spacing: -0.03em;
-}
-.font-pair-modern #canvas-body {
-  font-family: 'DM Sans', sans-serif;
 }
 
 /* Soft painterly wash filter on uploaded or sample photo */

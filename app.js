@@ -433,7 +433,12 @@
     baseTintName: "Warm Parchment",
     ratio: "1:1",
     zoom: 100,
-    fontPair: "playfair",
+    fontTag: "dm-sans",
+    fontHeadline: "playfair",
+    fontBody: "dm-sans",
+    fontTagSize: 100,
+    fontHeadlineSize: 100,
+    fontBodySize: 100,
     texture: "deckle",
     showFlourish: true,
     showSwatch: false,
@@ -546,7 +551,18 @@
     bannerPalette: document.getElementById("banner-palette-name"),
     canvasTintLabel: document.getElementById("canvas-tint-label"),
     customBgPicker: document.getElementById("custom-bg-picker"),
-    fontSelect: document.getElementById("font-select"),
+    fontTagSelect: document.getElementById("font-tag-select"),
+    fontHeadlineSelect: document.getElementById("font-headline-select"),
+    fontBodySelect: document.getElementById("font-body-select"),
+    fontTagSizeLabel: document.getElementById("font-tag-size-label"),
+    fontHeadlineSizeLabel: document.getElementById("font-headline-size-label"),
+    fontBodySizeLabel: document.getElementById("font-body-size-label"),
+    fontTagSizeDown: document.getElementById("font-tag-size-down"),
+    fontTagSizeUp: document.getElementById("font-tag-size-up"),
+    fontHeadlineSizeDown: document.getElementById("font-headline-size-down"),
+    fontHeadlineSizeUp: document.getElementById("font-headline-size-up"),
+    fontBodySizeDown: document.getElementById("font-body-size-down"),
+    fontBodySizeUp: document.getElementById("font-body-size-up"),
     toggleFlourish: document.getElementById("toggle-flourish"),
     toggleSwatch: document.getElementById("toggle-swatch"),
     togglePhoto: document.getElementById("toggle-photo"),
@@ -643,12 +659,82 @@
     return PALETTES.find((p) => p.id === state.paletteId) || PALETTES[0];
   }
 
-  function flatlayTextShadow(lightInk) {
-    // Halo on the glyphs only — not a background plate behind the text.
-    if (lightInk) {
-      return "0 1px 2px rgba(0,0,0,0.75), 0 0 10px rgba(0,0,0,0.45), 0 4px 16px rgba(0,0,0,0.35)";
+  const FONT_CHOICES = {
+    playfair: { css: '"Playfair Display", serif', canvas: '"Playfair Display", serif', id: "playfair" },
+    caveat: { css: '"Caveat", cursive', canvas: '"Caveat", cursive', id: "caveat" },
+    "dm-sans": { css: '"DM Sans", sans-serif', canvas: '"DM Sans", sans-serif', id: "dm-sans" },
+  };
+
+  function normalizeFontId(value, fallback) {
+    const id = String(value || "").trim().toLowerCase();
+    if (id === "handcrafted") return "caveat";
+    if (id === "modern") return "dm-sans";
+    if (FONT_CHOICES[id]) return id;
+    return fallback;
+  }
+
+  function fontChoice(value, fallback) {
+    return FONT_CHOICES[normalizeFontId(value, fallback)] || FONT_CHOICES[fallback];
+  }
+
+  function clampFontSize(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 100;
+    return Math.max(70, Math.min(160, Math.round(n)));
+  }
+
+  function migrateFontState(snapshot) {
+    if (!snapshot || typeof snapshot !== "object") return snapshot;
+    if (!snapshot.fontHeadline && snapshot.fontPair) {
+      const pair = String(snapshot.fontPair || "playfair");
+      if (pair === "handcrafted") {
+        snapshot.fontHeadline = "caveat";
+        snapshot.fontBody = "dm-sans";
+        snapshot.fontTag = "dm-sans";
+      } else if (pair === "modern") {
+        snapshot.fontHeadline = "dm-sans";
+        snapshot.fontBody = "dm-sans";
+        snapshot.fontTag = "dm-sans";
+      } else {
+        snapshot.fontHeadline = "playfair";
+        snapshot.fontBody = "dm-sans";
+        snapshot.fontTag = "dm-sans";
+      }
     }
-    return "0 0 2px rgba(255,255,255,0.95), 0 1px 2px rgba(255,255,255,0.9), 0 0 14px rgba(255,252,248,0.7), 0 2px 8px rgba(15,23,42,0.18)";
+    snapshot.fontTag = normalizeFontId(snapshot.fontTag, "dm-sans");
+    snapshot.fontHeadline = normalizeFontId(snapshot.fontHeadline, "playfair");
+    snapshot.fontBody = normalizeFontId(snapshot.fontBody, "dm-sans");
+    snapshot.fontTagSize = clampFontSize(snapshot.fontTagSize ?? 100);
+    snapshot.fontHeadlineSize = clampFontSize(snapshot.fontHeadlineSize ?? 100);
+    snapshot.fontBodySize = clampFontSize(snapshot.fontBodySize ?? 100);
+    return snapshot;
+  }
+
+  function syncFontSizeLabels() {
+    if (el.fontTagSizeLabel) el.fontTagSizeLabel.textContent = `${clampFontSize(state.fontTagSize)}%`;
+    if (el.fontHeadlineSizeLabel) {
+      el.fontHeadlineSizeLabel.textContent = `${clampFontSize(state.fontHeadlineSize)}%`;
+    }
+    if (el.fontBodySizeLabel) el.fontBodySizeLabel.textContent = `${clampFontSize(state.fontBodySize)}%`;
+  }
+
+  function nudgeFontSize(stateKey, delta) {
+    state[stateKey] = clampFontSize((state[stateKey] || 100) + delta);
+    syncFontSizeLabels();
+    renderCanvas();
+  }
+
+  function previewFontPx(basePx, sizePercent) {
+    return Math.max(8, Math.round(basePx * (clampFontSize(sizePercent) / 100)));
+  }
+
+  function exportFontPx(basePx, sizePercent) {
+    return Math.max(18, Math.round(basePx * (clampFontSize(sizePercent) / 100)));
+  }
+
+  function flatlayTextShadow(_lightInk) {
+    // No glyph halo — keep type clean on photo backgrounds.
+    return "none";
   }
 
   function flatlayReadableText(pal, kind) {
@@ -813,14 +899,11 @@
     // Background mode (Desk Flatlay vs Solid Paper)
     el.canvasFrame.style.backgroundColor = state.baseTint;
     el.canvasFrame.classList.remove(
-      "font-pair-playfair",
-      "font-pair-handcrafted",
-      "font-pair-modern",
       "texture-deckle",
       "texture-wash",
       "texture-clean"
     );
-    el.canvasFrame.classList.add(`font-pair-${state.fontPair}`, `texture-${state.texture}`);
+    el.canvasFrame.classList.add(`texture-${state.texture}`);
 
     if (isFlatlay) {
       el.canvasBaseBg.src = state.baseBgUrl;
@@ -918,11 +1001,41 @@
     el.tagPill.style.borderColor = lightInk ? "rgba(255,255,255,0.28)" : `${pal.primary}33`;
     el.tagText.style.color = pal.pillText;
     el.tagText.textContent = slide.tag;
+    const tagFont = fontChoice(state.fontTag, "dm-sans");
+    const tagSizePx = previewFontPx(10, state.fontTagSize);
+    el.tagText.dataset.font = tagFont.id;
+    el.tagText.style.setProperty("font-family", tagFont.css, "important");
+    el.tagText.style.setProperty("font-size", `${tagSizePx}px`, "important");
+    el.tagText.style.setProperty(
+      "font-weight",
+      tagFont.id === "dm-sans" ? "800" : "700",
+      "important"
+    );
+    el.tagText.style.lineHeight = "1.15";
+    el.tagText.style.textAlign = "center";
+    if (tagFont.id === "caveat") {
+      el.tagText.style.setProperty("text-transform", "none", "important");
+    } else {
+      el.tagText.style.setProperty("text-transform", "uppercase", "important");
+    }
 
     // Headline + Optional Paint Swatch — keep clear air above/below when the wash is on
     el.canvasHeadline.textContent = slide.headline || "Untitled Story Hook";
     el.canvasHeadline.style.color = titleColor;
     el.canvasHeadline.style.textShadow = textShadow;
+    const headlineFont = fontChoice(state.fontHeadline, "playfair");
+    const headlineBase = headlineFont.id === "caveat" ? 34 : 30;
+    const headlineSizePx = previewFontPx(headlineBase, state.fontHeadlineSize);
+    el.canvasHeadline.dataset.font = headlineFont.id;
+    el.canvasHeadline.style.setProperty("font-family", headlineFont.css, "important");
+    el.canvasHeadline.style.setProperty("font-size", `${headlineSizePx}px`, "important");
+    el.canvasHeadline.style.setProperty("font-weight", "700", "important");
+    el.canvasHeadline.style.lineHeight = headlineFont.id === "caveat" ? "1.08" : "1.15";
+    el.canvasHeadline.style.textAlign = "center";
+    el.canvasHeadline.style.width = "100%";
+    el.canvasHeadline.style.maxWidth = "330px";
+    el.canvasHeadline.style.marginLeft = "auto";
+    el.canvasHeadline.style.marginRight = "auto";
     el.highlightSwatch.classList.toggle("hidden", !state.showSwatch);
     el.highlightSwatch.style.backgroundColor = pal.highlight;
     if (el.tagPill) {
@@ -949,6 +1062,21 @@
     el.canvasBody.textContent = bodyText;
     el.canvasBody.style.whiteSpace = "pre-wrap";
     el.canvasBody.style.color = bodyColor;
+    const bodyFont = fontChoice(state.fontBody, "dm-sans");
+    const bodyBase = bodyFont.id === "caveat" ? 15 : 13.5;
+    const bodySizePx = previewFontPx(bodyBase, state.fontBodySize);
+    el.canvasBody.dataset.font = bodyFont.id;
+    el.canvasBody.style.setProperty("font-family", bodyFont.css, "important");
+    el.canvasBody.style.setProperty("font-size", `${bodySizePx}px`, "important");
+    el.canvasBody.style.setProperty(
+      "font-weight",
+      bodyFont.id === "caveat" ? "600" : "500",
+      "important"
+    );
+    el.canvasBody.style.lineHeight = "1.55";
+    el.canvasBody.style.textAlign = "center";
+    el.canvasBody.style.marginLeft = "auto";
+    el.canvasBody.style.marginRight = "auto";
     el.canvasBody.style.textShadow = photoType
       ? flatlayTextShadow(lightInk)
       : lightInk
@@ -1182,11 +1310,25 @@
     renderCanvas();
   });
 
-  // Font & Textures & Toggles
-  el.fontSelect.addEventListener("change", (e) => {
-    state.fontPair = e.target.value;
-    renderCanvas();
-  });
+  // Fonts (family + size per layer) & Textures & Toggles
+  function bindFontSelect(selectEl, stateKey, fallback) {
+    if (!selectEl) return;
+    selectEl.value = normalizeFontId(state[stateKey], fallback);
+    selectEl.addEventListener("change", (e) => {
+      state[stateKey] = normalizeFontId(e.target.value, fallback);
+      renderCanvas();
+    });
+  }
+  bindFontSelect(el.fontTagSelect, "fontTag", "dm-sans");
+  bindFontSelect(el.fontHeadlineSelect, "fontHeadline", "playfair");
+  bindFontSelect(el.fontBodySelect, "fontBody", "dm-sans");
+  syncFontSizeLabels();
+  el.fontTagSizeDown?.addEventListener("click", () => nudgeFontSize("fontTagSize", -5));
+  el.fontTagSizeUp?.addEventListener("click", () => nudgeFontSize("fontTagSize", 5));
+  el.fontHeadlineSizeDown?.addEventListener("click", () => nudgeFontSize("fontHeadlineSize", -5));
+  el.fontHeadlineSizeUp?.addEventListener("click", () => nudgeFontSize("fontHeadlineSize", 5));
+  el.fontBodySizeDown?.addEventListener("click", () => nudgeFontSize("fontBodySize", -5));
+  el.fontBodySizeUp?.addEventListener("click", () => nudgeFontSize("fontBodySize", 5));
 
   document.querySelectorAll(".texture-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1616,32 +1758,8 @@
     return c;
   }
 
-  function drawHaloText(ctx, text, x, y, { fill, lightInk, photoType }) {
-    if (photoType) {
-      ctx.save();
-      if (lightInk) {
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = "rgba(0,0,0,0.55)";
-        ctx.lineJoin = "round";
-        ctx.miterLimit = 2;
-        ctx.strokeText(text, x, y);
-        ctx.shadowColor = "rgba(0,0,0,0.55)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 3;
-      } else {
-        ctx.lineWidth = 12;
-        ctx.strokeStyle = "rgba(255,252,248,0.92)";
-        ctx.lineJoin = "round";
-        ctx.miterLimit = 2;
-        ctx.strokeText(text, x, y);
-        ctx.shadowColor = "rgba(255,252,248,0.35)";
-        ctx.shadowBlur = 10;
-      }
-      ctx.fillStyle = fill;
-      ctx.fillText(text, x, y);
-      ctx.restore();
-      return;
-    }
+  function drawHaloText(ctx, text, x, y, { fill }) {
+    // Clean fill only — no white/black outline glow on export.
     ctx.fillStyle = fill;
     ctx.fillText(text, x, y);
   }
@@ -1780,22 +1898,37 @@
     // 3. Measure center text block to vertically center inside the open sunlit paper
     const safeMaxW = isFlatlay ? 1260 : 1480;
     const bodyMaxW = isFlatlay ? 1560 : 1680;
+    const headlineFontId = normalizeFontId(state.fontHeadline, "playfair");
+    const bodyFontId = normalizeFontId(state.fontBody, "dm-sans");
+    const tagFontId = normalizeFontId(state.fontTag, "dm-sans");
+    const headPx = exportFontPx(
+      headlineFontId === "caveat" ? 132 : headlineFontId === "dm-sans" ? 102 : 112,
+      state.fontHeadlineSize
+    );
     const headFont =
-      state.fontPair === "handcrafted"
-        ? '700 132px "Caveat", cursive'
-        : state.fontPair === "modern"
-        ? '700 102px "DM Sans", sans-serif'
-        : '700 112px "Playfair Display", serif';
+      headlineFontId === "caveat"
+        ? `700 ${headPx}px "Caveat", cursive`
+        : headlineFontId === "dm-sans"
+        ? `700 ${headPx}px "DM Sans", sans-serif`
+        : `700 ${headPx}px "Playfair Display", serif`;
     ctx.font = headFont;
     const headLines = wrapLines(ctx, slide.headline, safeMaxW).slice(0, 4);
-    const headLineH = state.fontPair === "handcrafted" ? 136 : 126;
+    const headLineH = Math.round(headPx * (headlineFontId === "caveat" ? 1.03 : 1.12));
 
-    ctx.font = '500 48px "DM Sans", sans-serif';
+    const bodyPx = exportFontPx(bodyFontId === "caveat" ? 52 : 48, state.fontBodySize);
+    const bodyCanvasFont =
+      bodyFontId === "caveat"
+        ? `600 ${bodyPx}px "Caveat", cursive`
+        : bodyFontId === "playfair"
+        ? `500 ${bodyPx}px "Playfair Display", serif`
+        : `500 ${bodyPx}px "DM Sans", sans-serif`;
+    ctx.font = bodyCanvasFont;
     const bodyLines = wrapLines(ctx, slide.body, bodyMaxW).slice(0, 12);
-    const bodyLineH = 68;
+    const bodyLineH = Math.round(bodyPx * (bodyFontId === "caveat" ? 1.38 : 1.42));
 
     const hasTag = Boolean((slide.tag || "").trim());
-    const tagH = hasTag ? 68 : 0;
+    const tagPx = exportFontPx(tagFontId === "caveat" ? 34 : 30, state.fontTagSize);
+    const tagH = hasTag ? Math.max(56, Math.round(tagPx * 2.1)) : 0;
     // Extra gap when paint swatch is on so tag / dots don't collide with the wash
     const gapTag = hasTag ? (state.showSwatch ? 86 : 54) : 0;
     const headH = headLines.length * headLineH;
@@ -1811,8 +1944,15 @@
 
     // 4. Optional Top Pill
     if (hasTag) {
-      const tagLabel = (slide.tag || "").toUpperCase();
-      ctx.font = '800 30px "DM Sans", sans-serif';
+      const tagLabel =
+        tagFontId === "caveat" ? String(slide.tag || "") : String(slide.tag || "").toUpperCase();
+      const tagCanvasFont =
+        tagFontId === "caveat"
+          ? `700 ${tagPx}px "Caveat", cursive`
+          : tagFontId === "playfair"
+          ? `700 ${tagPx}px "Playfair Display", serif`
+          : `800 ${tagPx}px "DM Sans", sans-serif`;
+      ctx.font = tagCanvasFont;
       const tw = Math.min(safeMaxW, ctx.measureText(tagLabel).width + 100);
       ctx.save();
       ctx.fillStyle = pal.pillBg;
@@ -1897,7 +2037,7 @@
       if (!isFlatlay) {
         let maxLineW = 0;
         ctx.save();
-        ctx.font = '500 48px "DM Sans", sans-serif';
+        ctx.font = bodyCanvasFont;
         bodyLines.forEach((line) => {
           maxLineW = Math.max(maxLineW, ctx.measureText(line).width);
         });
@@ -1917,7 +2057,7 @@
         ctx.shadowColor = "rgba(0,0,0,0.4)";
         ctx.shadowBlur = 10;
       }
-      ctx.font = '500 48px "DM Sans", sans-serif';
+      ctx.font = bodyCanvasFont;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       bodyLines.forEach((line, i) => {
@@ -2129,7 +2269,13 @@
         <button class="px-3 py-1 rounded-full bg-white border border-pink-200 text-pink-700 text-xs font-bold hover:bg-pink-50 shrink-0" type="button">Restore</button>
       `;
       row.querySelector("button").addEventListener("click", () => {
-        Object.assign(state, item.snapshot);
+        Object.assign(state, migrateFontState(item.snapshot));
+        if (el.fontTagSelect) el.fontTagSelect.value = normalizeFontId(state.fontTag, "dm-sans");
+        if (el.fontHeadlineSelect) {
+          el.fontHeadlineSelect.value = normalizeFontId(state.fontHeadline, "playfair");
+        }
+        if (el.fontBodySelect) el.fontBodySelect.value = normalizeFontId(state.fontBody, "dm-sans");
+        syncFontSizeLabels();
         renderPaletteCards();
         renderCarouselBar();
         syncInputsFromSlide();
